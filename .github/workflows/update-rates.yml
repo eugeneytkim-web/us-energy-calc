@@ -1,0 +1,71 @@
+name: Update EIA/NOAA rates and rebuild site
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/update-rates.yml
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-rates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest EIA and NOAA data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python3 scripts/fetch_eia_rates.py
+
+      - name: Run calculation unit tests
+        run: python3 scripts/test_calc.py
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://eugeneytkim-web.github.io/us-energy-calc' }}
+        run: python3 scripts/build_site.py
+
+      - name: Commit updated data and site if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/state_rates.json data/update_log.jsonl data/raw dist
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: monthly EIA/NOAA rate update ($(date -u +%Y-%m))"
+            git push
+          fi
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
