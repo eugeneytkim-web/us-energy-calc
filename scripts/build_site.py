@@ -1186,6 +1186,16 @@ def build() -> dict:
         shutil.copyfile(ASSETS_DIR / name, DIST_DIR / "assets" / name)
     (DIST_DIR / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
 
+    # site-root files from site_assets/verification/ (e.g. Google Search Console
+    # google<token>.html) — copied verbatim to the site root so they survive every rebuild.
+    verification_files = []
+    verification_dir = ASSETS_DIR / "verification"
+    if verification_dir.is_dir():
+        for vf in sorted(verification_dir.iterdir()):
+            if vf.is_file():
+                shutil.copyfile(vf, DIST_DIR / vf.name)
+                verification_files.append(vf.name)
+
     # pages
     (DIST_DIR / "index.html").write_text(render_home(ds, dates, compact), encoding="utf-8")
     (DIST_DIR / "states" / "index.html").write_text(render_states_index(ds, dates, compact), encoding="utf-8")
@@ -1212,6 +1222,7 @@ def build() -> dict:
         "pages_html": len(html_files),
         "state_pages": len(ds["states"]),
         "sitemap_urls": len(ds["states"]) + 3,
+        "verification_files": verification_files,
         "site_url": SITE_URL,
         "fetched_at": ds["meta"]["fetched_at"],
     }
