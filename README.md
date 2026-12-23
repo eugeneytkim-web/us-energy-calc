@@ -4,7 +4,8 @@
 가스보일러의 연간·10년 난방비, 손익분기 전기/가스 요금비, CO₂ 배출을 비교하는 정적 웹사이트입니다.
 외부 프레임워크·유료 API 없이 **Python 표준 라이브러리만으로 빌드**되며, `dist/` 폴더를 그대로 올리면 배포됩니다.
 
-- 배포처 기본 가정 URL: `https://us-energy-calc.pages.dev` (도메인을 정하면 `SITE_URL` 환경변수만 바꿔 다시 빌드)
+- 배포 URL: `https://eugeneytkim-web.github.io/us-energy-calc/` (GitHub Pages · `.github/workflows/update-rates.yml`로 매월 자동 갱신·배포)
+- `SITE_URL` 기본값도 위 주소이며, 다른 도메인을 쓰면 환경변수(또는 저장소 variable `SITE_URL`)만 바꿔 다시 빌드
 - 데이터 최종 확인: **2026-12-23 (UTC)** · 전기 **2026년 10월**(EIA, 2026-12-22 발표) · 가스 **2025년 연평균**(EIA, 2026-11-30 발표) · HDD **1991–2020**(NOAA NCEI)
 - 생성 페이지: **55개 HTML** (홈 1 + 주별 51 + 주별 목차 1 + 방법론 1 + 404 1), `sitemap.xml` URL 54개
 
@@ -113,12 +114,10 @@ EIA_API_KEY=your_key python3 scripts/fetch_eia_rates.py
 **A-2. 빌드 없이 폴더 통째로 업로드 (가장 빠른 테스트)**
 - Cloudflare 대시보드 → Workers & Pages → Create → Pages → **Direct Upload** → `dist` 폴더를 zip으로 올립니다.
 
-### 방법 B — GitHub Pages (저장소만으로 무료 호스팅)
+### 방법 B — GitHub Pages (저장소만으로 무료 호스팅 · 현재 적용된 방식)
 1. 저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions** 로 설정.
-2. 저장소 **Settings → Secrets and variables → Actions → Variables** 에 `SITE_URL` 추가
-   (예: `https://<계정>.github.io/us-energy-calc` 또는 보유 도메인).
-3. 포함된 워크플로우(`.github/workflows/update-rates.yml`)가 매월 갱신 후 `dist/`를 자동 배포합니다.
-   처음에는 **Actions → Update EIA/NOAA rates and rebuild site → Run workflow**로 한 번 돌리면 배포됩니다.
+2. `SITE_URL` 기본값이 `https://eugeneytkim-web.github.io/us-energy-calc`로 들어 있어 별도 설정 없이 동작합니다. 보유 도메인으로 바꿀 때만 **Settings → Secrets and variables → Actions → Variables**에 `SITE_URL`을 추가하세요.
+3. 포함된 워크플로우(`.github/workflows/update-rates.yml`)가 매월 1일 06:00 UTC에 자동 갱신·배포하며, **Actions → Update EIA/NOAA rates and rebuild site → Run workflow**로 수동 실행도 가능합니다.
 4. 모든 내부 링크가 상대경로라 하위 경로(`/us-energy-calc/`)에서도 그대로 동작합니다.
 
 > `SITE_URL`을 바꾼 뒤에는 로컬에서 `SITE_URL=https://내도메인 python3 scripts/build_site.py`로 한 번 다시 빌드해야
