@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "U.S. state residential electricity price, natural gas price and heating degree days",
-    "fetched_at": "2026-12-23T12:31:55Z",
+    "fetched_at": "2026-12-23T12:52:42Z",
     "fetch_method": "Public EIA HTML tables (no API key)",
     "units": {
       "electricity": "cents per kWh (residential sector)",
