@@ -4,11 +4,16 @@ name: Update EIA/NOAA rates and rebuild site
 # EIA releases the monthly Electric Power Monthly near the end of the following month,
 # so each monthly run picks up the newest published state prices.
 # You can also run it by hand: Actions tab -> this workflow -> "Run workflow".
+# A push that adds or edits this workflow file also triggers a run, so the first
+# deployment starts as soon as the file is committed in the GitHub web editor.
 
 on:
   schedule:
     - cron: "0 6 1 * *"
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/update-rates.yml
 
 permissions:
   contents: write      # commit the refreshed data and rebuilt dist/
