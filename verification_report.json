@@ -1,0 +1,249 @@
+{
+  "base_url": "http://127.0.0.1:34477",
+  "checks": [
+    {
+      "name": "home calculator initialised",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home JS errors empty",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "home H1 present",
+      "ok": true,
+      "detail": "Heat Pump vs. Gas Furnace: What Will It Cost to Heat Your Home?"
+    },
+    {
+      "name": "home verdict rendered",
+      "ok": true,
+      "detail": "Gas furnace: about $249 less per year"
+    },
+    {
+      "name": "home results populated",
+      "ok": true,
+      "detail": "$1,530 vs $1,281"
+    },
+    {
+      "name": "home desktop: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "JS/Python cross-check: default-US",
+      "ok": true,
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+    },
+    {
+      "name": "JS/Python cross-check: cold-climate",
+      "ok": true,
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+    },
+    {
+      "name": "JS/Python cross-check: expensive-elec",
+      "ok": true,
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+    },
+    {
+      "name": "Maine page: state preset applied",
+      "ok": true,
+      "detail": "state=ME elec=0.3044 gas=1.8621 hdd=7758"
+    },
+    {
+      "name": "Maine page: HDD preset from NOAA",
+      "ok": true,
+      "detail": "7758"
+    },
+    {
+      "name": "Maine page: results match Python engine",
+      "ok": true,
+      "detail": "$3,734 vs $2,427 (python 3734.00 / 2426.96)"
+    },
+    {
+      "name": "Maine page: verdict says gas cheaper",
+      "ok": true,
+      "detail": "Gas furnace: about $1,307 less per year"
+    },
+    {
+      "name": "Maine page: no JS errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Maine desktop: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "State switch to TX updates rates & HDD",
+      "ok": true,
+      "detail": "elec=0.1617, hdd=1818"
+    },
+    {
+      "name": "TX results match Python",
+      "ok": true,
+      "detail": "$465 vs $577"
+    },
+    {
+      "name": "HP preset 9.5 sets HSPF2",
+      "ok": true,
+      "detail": "9.5"
+    },
+    {
+      "name": "AFUE preset 95 sets AFUE",
+      "ok": true,
+      "detail": "95"
+    },
+    {
+      "name": "Editing HSPF2 switches preset to custom",
+      "ok": true,
+      "detail": "custom"
+    },
+    {
+      "name": "Direct load mode shows direct field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Direct load applied",
+      "ok": true,
+      "detail": "80.0 MMBtu / yr (entered directly)"
+    },
+    {
+      "name": "Payback card appears with installed cost",
+      "ok": true,
+      "detail": "15.5 years"
+    },
+    {
+      "name": "Texas page: preset & results",
+      "ok": true,
+      "detail": "$465 vs $577 · Heat pump: about $112 less per year"
+    },
+    {
+      "name": "Texas page: verdict says heat pump cheaper",
+      "ok": true,
+      "detail": "Heat pump: about $112 less per year"
+    },
+    {
+      "name": "Texas page: no JS errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Methodology page loads",
+      "ok": true,
+      "detail": "Methodology, Formulas and Data Sources"
+    },
+    {
+      "name": "Methodology lists update log rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "States index lists 51 states",
+      "ok": true,
+      "detail": "51"
+    },
+    {
+      "name": "Internal links resolve (sampled pages)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home mobile: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "home mobile: layout viewport is 390px (no shrink-to-fit)",
+      "ok": true,
+      "detail": "390"
+    },
+    {
+      "name": "home mobile: no JS errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home mobile: results visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home mobile: header fits on one row",
+      "ok": true,
+      "detail": "header height=54px"
+    },
+    {
+      "name": "home mobile: calculator stacks vertically",
+      "ok": true,
+      "detail": "{\"formBottom\": 1839.046875, \"resultsTop\": 1861.046875, \"formLeft\": 14, \"resultsLeft\": 14, \"vw\": 390}"
+    },
+    {
+      "name": "Maine mobile: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Maine mobile: no JS errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Maine mobile: wide table scrolls inside wrapper",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"clientW\": 360, \"overflowX\": \"auto\"}"
+    },
+    {
+      "name": "No browser console or page errors (desktop + mobile)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console_errors": [],
+  "screenshots": [
+    "/workspace/downloads/us-energy-calc-preview-home-desktop.png",
+    "/workspace/downloads/us-energy-calc-preview-maine-desktop.png",
+    "/workspace/downloads/us-energy-calc-preview-texas-desktop.png",
+    "/workspace/downloads/us-energy-calc-preview-home-mobile.png",
+    "/workspace/downloads/us-energy-calc-preview-home-mobile-results.png",
+    "/workspace/downloads/us-energy-calc-preview-maine-mobile.png"
+  ],
+  "cross_check": [
+    {
+      "scenario": "default-US",
+      "max_rel_diff": 0.0,
+      "cheaper_js": "gas",
+      "cheaper_py": "gas"
+    },
+    {
+      "scenario": "cold-climate",
+      "max_rel_diff": 0.0,
+      "cheaper_js": "gas",
+      "cheaper_py": "gas"
+    },
+    {
+      "scenario": "expensive-elec",
+      "max_rel_diff": 0.0,
+      "cheaper_js": "gas",
+      "cheaper_py": "gas"
+    }
+  ],
+  "interactions": [
+    {
+      "action": "state -> TX",
+      "elec": "0.1617",
+      "hdd": "1818",
+      "verdict": "Heat pump: about $112 less per year"
+    },
+    {
+      "action": "advanced",
+      "payback": "15.5 years",
+      "net": "−$1,774 over 10 years"
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

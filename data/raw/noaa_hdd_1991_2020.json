@@ -1,0 +1,302 @@
+{
+ "Alabama": {
+  "code": 1,
+  "title": "Alabama January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 2669,
+  "years": 30
+ },
+ "Arizona": {
+  "code": 2,
+  "title": "Arizona January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 1919,
+  "years": 30
+ },
+ "Arkansas": {
+  "code": 3,
+  "title": "Arkansas January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 3391,
+  "years": 30
+ },
+ "California": {
+  "code": 4,
+  "title": "California January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 2814,
+  "years": 30
+ },
+ "Colorado": {
+  "code": 5,
+  "title": "Colorado January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 7053,
+  "years": 30
+ },
+ "Connecticut": {
+  "code": 6,
+  "title": "Connecticut January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5849,
+  "years": 30
+ },
+ "Delaware": {
+  "code": 7,
+  "title": "Delaware January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4483,
+  "years": 30
+ },
+ "Florida": {
+  "code": 8,
+  "title": "Florida January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 646,
+  "years": 30
+ },
+ "Georgia": {
+  "code": 9,
+  "title": "Georgia January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 2807,
+  "years": 30
+ },
+ "Idaho": {
+  "code": 10,
+  "title": "Idaho January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6870,
+  "years": 30
+ },
+ "Illinois": {
+  "code": 11,
+  "title": "Illinois January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6105,
+  "years": 30
+ },
+ "Indiana": {
+  "code": 12,
+  "title": "Indiana January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5628,
+  "years": 30
+ },
+ "Iowa": {
+  "code": 13,
+  "title": "Iowa January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6822,
+  "years": 30
+ },
+ "Kansas": {
+  "code": 14,
+  "title": "Kansas January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4876,
+  "years": 30
+ },
+ "Kentucky": {
+  "code": 15,
+  "title": "Kentucky January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4397,
+  "years": 30
+ },
+ "Louisiana": {
+  "code": 16,
+  "title": "Louisiana January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 1654,
+  "years": 30
+ },
+ "Maine": {
+  "code": 17,
+  "title": "Maine January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 7758,
+  "years": 30
+ },
+ "Maryland": {
+  "code": 18,
+  "title": "Maryland January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4563,
+  "years": 30
+ },
+ "Massachusetts": {
+  "code": 19,
+  "title": "Massachusetts January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6132,
+  "years": 30
+ },
+ "Michigan": {
+  "code": 20,
+  "title": "Michigan January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6745,
+  "years": 30
+ },
+ "Minnesota": {
+  "code": 21,
+  "title": "Minnesota January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 8534,
+  "years": 30
+ },
+ "Mississippi": {
+  "code": 22,
+  "title": "Mississippi January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 2389,
+  "years": 30
+ },
+ "Missouri": {
+  "code": 23,
+  "title": "Missouri January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4980,
+  "years": 30
+ },
+ "Montana": {
+  "code": 24,
+  "title": "Montana January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 8550,
+  "years": 30
+ },
+ "Nebraska": {
+  "code": 25,
+  "title": "Nebraska January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6281,
+  "years": 30
+ },
+ "Nevada": {
+  "code": 26,
+  "title": "Nevada January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 3452,
+  "years": 30
+ },
+ "New Hampshire": {
+  "code": 27,
+  "title": "New Hampshire January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 7449,
+  "years": 30
+ },
+ "New Jersey": {
+  "code": 28,
+  "title": "New Jersey January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5168,
+  "years": 30
+ },
+ "New Mexico": {
+  "code": 29,
+  "title": "New Mexico January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4462,
+  "years": 30
+ },
+ "New York": {
+  "code": 30,
+  "title": "New York January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6001,
+  "years": 30
+ },
+ "North Carolina": {
+  "code": 31,
+  "title": "North Carolina January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 3359,
+  "years": 30
+ },
+ "North Dakota": {
+  "code": 32,
+  "title": "North Dakota January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 9184,
+  "years": 30
+ },
+ "Ohio": {
+  "code": 33,
+  "title": "Ohio January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5689,
+  "years": 30
+ },
+ "Oklahoma": {
+  "code": 34,
+  "title": "Oklahoma January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 3535,
+  "years": 30
+ },
+ "Oregon": {
+  "code": 35,
+  "title": "Oregon January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5269,
+  "years": 30
+ },
+ "Pennsylvania": {
+  "code": 36,
+  "title": "Pennsylvania January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5701,
+  "years": 30
+ },
+ "Rhode Island": {
+  "code": 37,
+  "title": "Rhode Island January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5761,
+  "years": 30
+ },
+ "South Carolina": {
+  "code": 38,
+  "title": "South Carolina January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 2587,
+  "years": 30
+ },
+ "South Dakota": {
+  "code": 39,
+  "title": "South Dakota January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 7633,
+  "years": 30
+ },
+ "Tennessee": {
+  "code": 40,
+  "title": "Tennessee January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 3754,
+  "years": 30
+ },
+ "Texas": {
+  "code": 41,
+  "title": "Texas January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 1818,
+  "years": 30
+ },
+ "Utah": {
+  "code": 42,
+  "title": "Utah January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 6979,
+  "years": 30
+ },
+ "Vermont": {
+  "code": 43,
+  "title": "Vermont January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 8058,
+  "years": 30
+ },
+ "Virginia": {
+  "code": 44,
+  "title": "Virginia January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 4259,
+  "years": 30
+ },
+ "Washington": {
+  "code": 45,
+  "title": "Washington January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5610,
+  "years": 30
+ },
+ "West Virginia": {
+  "code": 46,
+  "title": "West Virginia January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 5067,
+  "years": 30
+ },
+ "Wisconsin": {
+  "code": 47,
+  "title": "Wisconsin January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 7529,
+  "years": 30
+ },
+ "Wyoming": {
+  "code": 48,
+  "title": "Wyoming January-December Heating Degree Days (base 65°F)",
+  "base_period_average": 8225,
+  "years": 30
+ },
+ "District of Columbia": {
+  "station": "USW00013743",
+  "ANN-HTDD-NORMAL": 4030.0
+ },
+ "Alaska": {
+  "station": "USW00026451",
+  "ANN-HTDD-NORMAL": 10194.0
+ },
+ "Hawaii": {
+  "station": "USW00022536",
+  "ANN-HTDD-NORMAL": 1.0
+ }
+}

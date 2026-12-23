@@ -1,0 +1,1111 @@
+{
+  "meta": {
+    "title": "U.S. state residential electricity price, natural gas price and heating degree days",
+    "fetched_at": "2026-12-23T12:31:55Z",
+    "fetch_method": "Public EIA HTML tables (no API key)",
+    "units": {
+      "electricity": "cents per kWh (residential sector)",
+      "gas_mcf": "dollars per thousand cubic feet (residential sector, nominal)",
+      "gas_therm": "dollars per therm = $/Mcf / 10.37",
+      "hdd": "heating degree days (base 65 F), annual"
+    },
+    "constants": {
+      "btu_per_kwh": 3412,
+      "btu_per_therm": 100000,
+      "btu_per_cf_gas": 1037,
+      "therms_per_mcf": 10.37,
+      "elec_co2_lb_per_kwh": 0.785,
+      "elec_co2_kg_per_kwh": 0.3561,
+      "gas_co2_kg_per_mmbtu": 53.06,
+      "gas_co2_kg_per_therm": 5.306
+    },
+    "sources": {
+      "electricity": {
+        "name": "U.S. Energy Information Administration (EIA) - Electric Power Monthly, Table 5.6.A",
+        "description": "Average Price of Electricity to Ultimate Customers by End-Use Sector, by State (Residential column, cents per kWh)",
+        "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a",
+        "period": "2026-10",
+        "prev_period": "2025-10",
+        "release_date": "December 22, 2026",
+        "method": "EIA Electric Power Monthly Table 5.6.A (public HTML table)",
+        "note": "Preliminary monthly data; EIA may revise figures in later releases."
+      },
+      "natural_gas": {
+        "name": "U.S. Energy Information Administration (EIA) - Natural Gas Prices, Average Residential Price by State (annual)",
+        "description": "Average price of natural gas sold to residential consumers, dollars per thousand cubic feet; converted to $/therm at 1,037 Btu/cf (1 Mcf = 10.37 therms)",
+        "url": "https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm",
+        "period": "2025",
+        "release_date": "11/30/2026",
+        "method": "EIA Natural Gas Prices - Average Residential Price by State, Annual (public HTML table)",
+        "conversion_source": "https://www.eia.gov/tools/faqs/faq.php?id=45",
+        "note": "Annual average, nominal dollars. Includes commodity, delivery and other charges."
+      },
+      "hdd": {
+        "name": "NOAA National Centers for Environmental Information (NCEI)",
+        "description": "Heating Degree Days (base 65 F), annual, 1991-2020 base period average. Statewide dataset for the 48 contiguous states; 1991-2020 U.S. Climate Normals at representative stations for DC, AK and HI (Lihue).",
+        "url": "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/",
+        "period": "1991-2020"
+      },
+      "emission_factors": {
+        "electricity": {
+          "value_lb_co2_per_kwh": 0.785,
+          "value_kg_co2_per_kwh": 0.3561,
+          "source": "EIA U.S. Electricity Profile 2024 (785 lb CO2 per MWh = 0.785 lb/kWh)",
+          "url": "https://www.eia.gov/electricity/state/"
+        },
+        "natural_gas": {
+          "value_kg_co2_per_mmbtu": 53.06,
+          "value_kg_co2_per_therm": 5.306,
+          "source": "U.S. EPA GHG Emission Factors Hub (2025), Table 1 - Stationary Combustion",
+          "url": "https://www.epa.gov/climateleadership/ghg-emission-factors-hub"
+        }
+      }
+    }
+  },
+  "us_summary": {
+    "elec_cents_kwh": 18.64,
+    "elec_prev_cents_kwh": 17.95,
+    "gas_usd_mcf": 15.23,
+    "gas_usd_therm": 1.4687,
+    "hdd_mean": 5190
+  },
+  "states": [
+    {
+      "postal": "AL",
+      "name": "Alabama",
+      "slug": "alabama",
+      "region": "South",
+      "division": "East South Central",
+      "elec_cents_kwh": 16.8,
+      "elec_prev_cents_kwh": 16.7,
+      "gas_usd_mcf": 17.74,
+      "gas_usd_therm": 1.7107,
+      "hdd": 2669,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "FL",
+        "GA",
+        "MS",
+        "TN"
+      ]
+    },
+    {
+      "postal": "AK",
+      "name": "Alaska",
+      "slug": "alaska",
+      "region": "West",
+      "division": "Pacific Noncontiguous",
+      "elec_cents_kwh": 28.54,
+      "elec_prev_cents_kwh": 26.5,
+      "gas_usd_mcf": 12.95,
+      "gas_usd_therm": 1.2488,
+      "hdd": 10194,
+      "hdd_source": "NOAA NCEI 1991-2020 U.S. Climate Normals (station monthly/annual normals) - Anchorage Ted Stevens International Airport",
+      "hdd_station": "USW00026451",
+      "neighbors": []
+    },
+    {
+      "postal": "AZ",
+      "name": "Arizona",
+      "slug": "arizona",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 15.46,
+      "elec_prev_cents_kwh": 15.55,
+      "gas_usd_mcf": 18.78,
+      "gas_usd_therm": 1.811,
+      "hdd": 1919,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CA",
+        "CO",
+        "NV",
+        "NM",
+        "UT"
+      ]
+    },
+    {
+      "postal": "AR",
+      "name": "Arkansas",
+      "slug": "arkansas",
+      "region": "South",
+      "division": "West South Central",
+      "elec_cents_kwh": 13.84,
+      "elec_prev_cents_kwh": 13.29,
+      "gas_usd_mcf": 19.16,
+      "gas_usd_therm": 1.8476,
+      "hdd": 3391,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "LA",
+        "MS",
+        "MO",
+        "OK",
+        "TN",
+        "TX"
+      ]
+    },
+    {
+      "postal": "CA",
+      "name": "California",
+      "slug": "california",
+      "region": "West",
+      "division": "Pacific Contiguous",
+      "elec_cents_kwh": 32.78,
+      "elec_prev_cents_kwh": 33.62,
+      "gas_usd_mcf": 21.07,
+      "gas_usd_therm": 2.0318,
+      "hdd": 2814,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AZ",
+        "NV",
+        "OR"
+      ]
+    },
+    {
+      "postal": "CO",
+      "name": "Colorado",
+      "slug": "colorado",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 17.04,
+      "elec_prev_cents_kwh": 16.08,
+      "gas_usd_mcf": 11.08,
+      "gas_usd_therm": 1.0685,
+      "hdd": 7053,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AZ",
+        "KS",
+        "NE",
+        "NM",
+        "OK",
+        "UT",
+        "WY"
+      ]
+    },
+    {
+      "postal": "CT",
+      "name": "Connecticut",
+      "slug": "connecticut",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 25.26,
+      "elec_prev_cents_kwh": 27.66,
+      "gas_usd_mcf": 17.12,
+      "gas_usd_therm": 1.6509,
+      "hdd": 5849,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "MA",
+        "NY",
+        "RI"
+      ]
+    },
+    {
+      "postal": "DE",
+      "name": "Delaware",
+      "slug": "delaware",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 19.9,
+      "elec_prev_cents_kwh": 18.33,
+      "gas_usd_mcf": 15.97,
+      "gas_usd_therm": 1.54,
+      "hdd": 4483,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "MD",
+        "NJ",
+        "PA"
+      ]
+    },
+    {
+      "postal": "DC",
+      "name": "District of Columbia",
+      "slug": "district-of-columbia",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 26.66,
+      "elec_prev_cents_kwh": 23.92,
+      "gas_usd_mcf": 16.68,
+      "gas_usd_therm": 1.6085,
+      "hdd": 4030,
+      "hdd_source": "NOAA NCEI 1991-2020 U.S. Climate Normals (station monthly/annual normals) - Washington Reagan National Airport (Arlington, VA) - nearest official station",
+      "hdd_station": "USW00013743",
+      "neighbors": [
+        "MD",
+        "VA"
+      ]
+    },
+    {
+      "postal": "FL",
+      "name": "Florida",
+      "slug": "florida",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 15.38,
+      "elec_prev_cents_kwh": 15.72,
+      "gas_usd_mcf": 25.51,
+      "gas_usd_therm": 2.46,
+      "hdd": 646,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AL",
+        "GA"
+      ]
+    },
+    {
+      "postal": "GA",
+      "name": "Georgia",
+      "slug": "georgia",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 15.11,
+      "elec_prev_cents_kwh": 14.51,
+      "gas_usd_mcf": 18.48,
+      "gas_usd_therm": 1.7821,
+      "hdd": 2807,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AL",
+        "FL",
+        "NC",
+        "SC",
+        "TN"
+      ]
+    },
+    {
+      "postal": "HI",
+      "name": "Hawaii",
+      "slug": "hawaii",
+      "region": "West",
+      "division": "Pacific Noncontiguous",
+      "elec_cents_kwh": 49.68,
+      "elec_prev_cents_kwh": 39.74,
+      "gas_usd_mcf": 52.38,
+      "gas_usd_therm": 5.0511,
+      "hdd": 1,
+      "hdd_source": "NOAA NCEI 1991-2020 U.S. Climate Normals (station monthly/annual normals) - Lihue Airport, Kauai",
+      "hdd_station": "USW00022536",
+      "hdd_note": "NOAA Climate at a Glance does not publish statewide HDD for Hawaii. Heating degree days are negligible in Hawaii's tropical climate; the value shown is the 1991-2020 climate normal at Lihue, Kauai (the only Hawaii station in the normals with a measurable HDD value).",
+      "neighbors": []
+    },
+    {
+      "postal": "ID",
+      "name": "Idaho",
+      "slug": "idaho",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 13.25,
+      "elec_prev_cents_kwh": 12.46,
+      "gas_usd_mcf": 7.69,
+      "gas_usd_therm": 0.7416,
+      "hdd": 6870,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "MT",
+        "NV",
+        "OR",
+        "UT",
+        "WA",
+        "WY"
+      ]
+    },
+    {
+      "postal": "IL",
+      "name": "Illinois",
+      "slug": "illinois",
+      "region": "Midwest",
+      "division": "East North Central",
+      "elec_cents_kwh": 19.95,
+      "elec_prev_cents_kwh": 18.7,
+      "gas_usd_mcf": 11.25,
+      "gas_usd_therm": 1.0849,
+      "hdd": 6105,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IN",
+        "IA",
+        "KY",
+        "MI",
+        "MO",
+        "WI"
+      ]
+    },
+    {
+      "postal": "IN",
+      "name": "Indiana",
+      "slug": "indiana",
+      "region": "Midwest",
+      "division": "East North Central",
+      "elec_cents_kwh": 18.14,
+      "elec_prev_cents_kwh": 17.02,
+      "gas_usd_mcf": 11.71,
+      "gas_usd_therm": 1.1292,
+      "hdd": 5628,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IL",
+        "KY",
+        "MI",
+        "OH"
+      ]
+    },
+    {
+      "postal": "IA",
+      "name": "Iowa",
+      "slug": "iowa",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 14.45,
+      "elec_prev_cents_kwh": 13.36,
+      "gas_usd_mcf": 10.6,
+      "gas_usd_therm": 1.0222,
+      "hdd": 6822,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IL",
+        "MN",
+        "MO",
+        "NE",
+        "SD",
+        "WI"
+      ]
+    },
+    {
+      "postal": "KS",
+      "name": "Kansas",
+      "slug": "kansas",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 15.45,
+      "elec_prev_cents_kwh": 15.03,
+      "gas_usd_mcf": 14.46,
+      "gas_usd_therm": 1.3944,
+      "hdd": 4876,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CO",
+        "MO",
+        "NE",
+        "OK"
+      ]
+    },
+    {
+      "postal": "KY",
+      "name": "Kentucky",
+      "slug": "kentucky",
+      "region": "South",
+      "division": "East South Central",
+      "elec_cents_kwh": 14.17,
+      "elec_prev_cents_kwh": 13.48,
+      "gas_usd_mcf": 14.3,
+      "gas_usd_therm": 1.379,
+      "hdd": 4397,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IL",
+        "IN",
+        "MO",
+        "OH",
+        "TN",
+        "VA",
+        "WV"
+      ]
+    },
+    {
+      "postal": "LA",
+      "name": "Louisiana",
+      "slug": "louisiana",
+      "region": "South",
+      "division": "West South Central",
+      "elec_cents_kwh": 13.5,
+      "elec_prev_cents_kwh": 12.37,
+      "gas_usd_mcf": 17.51,
+      "gas_usd_therm": 1.6885,
+      "hdd": 1654,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AR",
+        "MS",
+        "TX"
+      ]
+    },
+    {
+      "postal": "ME",
+      "name": "Maine",
+      "slug": "maine",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 30.44,
+      "elec_prev_cents_kwh": 26.56,
+      "gas_usd_mcf": 19.31,
+      "gas_usd_therm": 1.8621,
+      "hdd": 7758,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "NH"
+      ]
+    },
+    {
+      "postal": "MD",
+      "name": "Maryland",
+      "slug": "maryland",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 22.2,
+      "elec_prev_cents_kwh": 22.36,
+      "gas_usd_mcf": 17.13,
+      "gas_usd_therm": 1.6519,
+      "hdd": 4563,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "DE",
+        "DC",
+        "PA",
+        "VA",
+        "WV"
+      ]
+    },
+    {
+      "postal": "MA",
+      "name": "Massachusetts",
+      "slug": "massachusetts",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 30.94,
+      "elec_prev_cents_kwh": 31.29,
+      "gas_usd_mcf": 25.22,
+      "gas_usd_therm": 2.432,
+      "hdd": 6132,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CT",
+        "NH",
+        "NY",
+        "RI",
+        "VT"
+      ]
+    },
+    {
+      "postal": "MI",
+      "name": "Michigan",
+      "slug": "michigan",
+      "region": "Midwest",
+      "division": "East North Central",
+      "elec_cents_kwh": 22.84,
+      "elec_prev_cents_kwh": 20.47,
+      "gas_usd_mcf": 10.97,
+      "gas_usd_therm": 1.0579,
+      "hdd": 6745,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IL",
+        "IN",
+        "OH",
+        "WI"
+      ]
+    },
+    {
+      "postal": "MN",
+      "name": "Minnesota",
+      "slug": "minnesota",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 15.8,
+      "elec_prev_cents_kwh": 16.34,
+      "gas_usd_mcf": 10.97,
+      "gas_usd_therm": 1.0579,
+      "hdd": 8534,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IA",
+        "ND",
+        "SD",
+        "WI"
+      ]
+    },
+    {
+      "postal": "MS",
+      "name": "Mississippi",
+      "slug": "mississippi",
+      "region": "South",
+      "division": "East South Central",
+      "elec_cents_kwh": 15.34,
+      "elec_prev_cents_kwh": 14.45,
+      "gas_usd_mcf": 15.94,
+      "gas_usd_therm": 1.5371,
+      "hdd": 2389,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AL",
+        "AR",
+        "LA",
+        "TN"
+      ]
+    },
+    {
+      "postal": "MO",
+      "name": "Missouri",
+      "slug": "missouri",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 13.46,
+      "elec_prev_cents_kwh": 12.79,
+      "gas_usd_mcf": 15.04,
+      "gas_usd_therm": 1.4503,
+      "hdd": 4980,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AR",
+        "IL",
+        "IA",
+        "KS",
+        "KY",
+        "NE",
+        "OK",
+        "TN"
+      ]
+    },
+    {
+      "postal": "MT",
+      "name": "Montana",
+      "slug": "montana",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 15.12,
+      "elec_prev_cents_kwh": 14.27,
+      "gas_usd_mcf": 9.13,
+      "gas_usd_therm": 0.8804,
+      "hdd": 8550,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "ID",
+        "ND",
+        "SD",
+        "WY"
+      ]
+    },
+    {
+      "postal": "NE",
+      "name": "Nebraska",
+      "slug": "nebraska",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 13.73,
+      "elec_prev_cents_kwh": 12.74,
+      "gas_usd_mcf": 11.46,
+      "gas_usd_therm": 1.1051,
+      "hdd": 6281,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CO",
+        "IA",
+        "KS",
+        "MO",
+        "SD",
+        "WY"
+      ]
+    },
+    {
+      "postal": "NV",
+      "name": "Nevada",
+      "slug": "nevada",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 13.77,
+      "elec_prev_cents_kwh": 13.78,
+      "gas_usd_mcf": 13.14,
+      "gas_usd_therm": 1.2671,
+      "hdd": 3452,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AZ",
+        "CA",
+        "ID",
+        "OR",
+        "UT"
+      ]
+    },
+    {
+      "postal": "NH",
+      "name": "New Hampshire",
+      "slug": "new-hampshire",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 29.24,
+      "elec_prev_cents_kwh": 27.22,
+      "gas_usd_mcf": 18.61,
+      "gas_usd_therm": 1.7946,
+      "hdd": 7449,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "ME",
+        "MA",
+        "VT"
+      ]
+    },
+    {
+      "postal": "NJ",
+      "name": "New Jersey",
+      "slug": "new-jersey",
+      "region": "Northeast",
+      "division": "Middle Atlantic",
+      "elec_cents_kwh": 23.36,
+      "elec_prev_cents_kwh": 22.49,
+      "gas_usd_mcf": 14.18,
+      "gas_usd_therm": 1.3674,
+      "hdd": 5168,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "DE",
+        "NY",
+        "PA"
+      ]
+    },
+    {
+      "postal": "NM",
+      "name": "New Mexico",
+      "slug": "new-mexico",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 16.15,
+      "elec_prev_cents_kwh": 14.72,
+      "gas_usd_mcf": 10.3,
+      "gas_usd_therm": 0.9932,
+      "hdd": 4462,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AZ",
+        "CO",
+        "OK",
+        "TX",
+        "UT"
+      ]
+    },
+    {
+      "postal": "NY",
+      "name": "New York",
+      "slug": "new-york",
+      "region": "Northeast",
+      "division": "Middle Atlantic",
+      "elec_cents_kwh": 28.59,
+      "elec_prev_cents_kwh": 27.0,
+      "gas_usd_mcf": 17.6,
+      "gas_usd_therm": 1.6972,
+      "hdd": 6001,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CT",
+        "MA",
+        "NJ",
+        "PA",
+        "VT"
+      ]
+    },
+    {
+      "postal": "NC",
+      "name": "North Carolina",
+      "slug": "north-carolina",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 16.77,
+      "elec_prev_cents_kwh": 15.01,
+      "gas_usd_mcf": 18.71,
+      "gas_usd_therm": 1.8042,
+      "hdd": 3359,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "GA",
+        "SC",
+        "TN",
+        "VA"
+      ]
+    },
+    {
+      "postal": "ND",
+      "name": "North Dakota",
+      "slug": "north-dakota",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 13.42,
+      "elec_prev_cents_kwh": 12.81,
+      "gas_usd_mcf": 9.5,
+      "gas_usd_therm": 0.9161,
+      "hdd": 9184,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "MN",
+        "MT",
+        "SD"
+      ]
+    },
+    {
+      "postal": "OH",
+      "name": "Ohio",
+      "slug": "ohio",
+      "region": "Midwest",
+      "division": "East North Central",
+      "elec_cents_kwh": 19.77,
+      "elec_prev_cents_kwh": 17.77,
+      "gas_usd_mcf": 13.93,
+      "gas_usd_therm": 1.3433,
+      "hdd": 5689,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IN",
+        "KY",
+        "MI",
+        "PA",
+        "WV"
+      ]
+    },
+    {
+      "postal": "OK",
+      "name": "Oklahoma",
+      "slug": "oklahoma",
+      "region": "South",
+      "division": "West South Central",
+      "elec_cents_kwh": 14.66,
+      "elec_prev_cents_kwh": 14.52,
+      "gas_usd_mcf": 14.37,
+      "gas_usd_therm": 1.3857,
+      "hdd": 3535,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AR",
+        "CO",
+        "KS",
+        "MO",
+        "NM",
+        "TX"
+      ]
+    },
+    {
+      "postal": "OR",
+      "name": "Oregon",
+      "slug": "oregon",
+      "region": "West",
+      "division": "Pacific Contiguous",
+      "elec_cents_kwh": 16.37,
+      "elec_prev_cents_kwh": 16.23,
+      "gas_usd_mcf": 16.71,
+      "gas_usd_therm": 1.6114,
+      "hdd": 5269,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CA",
+        "ID",
+        "NV",
+        "WA"
+      ]
+    },
+    {
+      "postal": "PA",
+      "name": "Pennsylvania",
+      "slug": "pennsylvania",
+      "region": "Northeast",
+      "division": "Middle Atlantic",
+      "elec_cents_kwh": 22.14,
+      "elec_prev_cents_kwh": 20.48,
+      "gas_usd_mcf": 15.05,
+      "gas_usd_therm": 1.4513,
+      "hdd": 5701,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "DE",
+        "MD",
+        "NJ",
+        "NY",
+        "OH",
+        "VA",
+        "WV"
+      ]
+    },
+    {
+      "postal": "RI",
+      "name": "Rhode Island",
+      "slug": "rhode-island",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 34.22,
+      "elec_prev_cents_kwh": 31.18,
+      "gas_usd_mcf": 21.43,
+      "gas_usd_therm": 2.0665,
+      "hdd": 5761,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CT",
+        "MA"
+      ]
+    },
+    {
+      "postal": "SC",
+      "name": "South Carolina",
+      "slug": "south-carolina",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 16.95,
+      "elec_prev_cents_kwh": 15.82,
+      "gas_usd_mcf": 17.38,
+      "gas_usd_therm": 1.676,
+      "hdd": 2587,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "GA",
+        "NC"
+      ]
+    },
+    {
+      "postal": "SD",
+      "name": "South Dakota",
+      "slug": "south-dakota",
+      "region": "Midwest",
+      "division": "West North Central",
+      "elec_cents_kwh": 15.75,
+      "elec_prev_cents_kwh": 14.01,
+      "gas_usd_mcf": 9.81,
+      "gas_usd_therm": 0.946,
+      "hdd": 7633,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IA",
+        "MN",
+        "MT",
+        "NE",
+        "ND",
+        "WY"
+      ]
+    },
+    {
+      "postal": "TN",
+      "name": "Tennessee",
+      "slug": "tennessee",
+      "region": "South",
+      "division": "East South Central",
+      "elec_cents_kwh": 13.21,
+      "elec_prev_cents_kwh": 13.08,
+      "gas_usd_mcf": 11.71,
+      "gas_usd_therm": 1.1292,
+      "hdd": 3754,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AL",
+        "AR",
+        "GA",
+        "KY",
+        "MS",
+        "MO",
+        "NC",
+        "VA"
+      ]
+    },
+    {
+      "postal": "TX",
+      "name": "Texas",
+      "slug": "texas",
+      "region": "South",
+      "division": "West South Central",
+      "elec_cents_kwh": 16.17,
+      "elec_prev_cents_kwh": 16.03,
+      "gas_usd_mcf": 19.59,
+      "gas_usd_therm": 1.8891,
+      "hdd": 1818,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AR",
+        "LA",
+        "NM",
+        "OK"
+      ]
+    },
+    {
+      "postal": "UT",
+      "name": "Utah",
+      "slug": "utah",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 12.78,
+      "elec_prev_cents_kwh": 13.61,
+      "gas_usd_mcf": 10.19,
+      "gas_usd_therm": 0.9826,
+      "hdd": 6979,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "AZ",
+        "CO",
+        "ID",
+        "NV",
+        "NM",
+        "WY"
+      ]
+    },
+    {
+      "postal": "VT",
+      "name": "Vermont",
+      "slug": "vermont",
+      "region": "Northeast",
+      "division": "New England",
+      "elec_cents_kwh": 25.77,
+      "elec_prev_cents_kwh": 24.65,
+      "gas_usd_mcf": 18.0,
+      "gas_usd_therm": 1.7358,
+      "hdd": 8058,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "MA",
+        "NH",
+        "NY"
+      ]
+    },
+    {
+      "postal": "VA",
+      "name": "Virginia",
+      "slug": "virginia",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 17.89,
+      "elec_prev_cents_kwh": 16.35,
+      "gas_usd_mcf": 16.83,
+      "gas_usd_therm": 1.623,
+      "hdd": 4259,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "DC",
+        "KY",
+        "MD",
+        "NC",
+        "PA",
+        "TN",
+        "WV"
+      ]
+    },
+    {
+      "postal": "WA",
+      "name": "Washington",
+      "slug": "washington",
+      "region": "West",
+      "division": "Pacific Contiguous",
+      "elec_cents_kwh": 15.04,
+      "elec_prev_cents_kwh": 14.07,
+      "gas_usd_mcf": 16.84,
+      "gas_usd_therm": 1.6239,
+      "hdd": 5610,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "ID",
+        "OR"
+      ]
+    },
+    {
+      "postal": "WV",
+      "name": "West Virginia",
+      "slug": "west-virginia",
+      "region": "South",
+      "division": "South Atlantic",
+      "elec_cents_kwh": 16.76,
+      "elec_prev_cents_kwh": 16.17,
+      "gas_usd_mcf": 13.79,
+      "gas_usd_therm": 1.3298,
+      "hdd": 5067,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "KY",
+        "MD",
+        "OH",
+        "PA",
+        "VA"
+      ]
+    },
+    {
+      "postal": "WI",
+      "name": "Wisconsin",
+      "slug": "wisconsin",
+      "region": "Midwest",
+      "division": "East North Central",
+      "elec_cents_kwh": 18.94,
+      "elec_prev_cents_kwh": 18.27,
+      "gas_usd_mcf": 10.74,
+      "gas_usd_therm": 1.0357,
+      "hdd": 7529,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "IA",
+        "IL",
+        "MI",
+        "MN"
+      ]
+    },
+    {
+      "postal": "WY",
+      "name": "Wyoming",
+      "slug": "wyoming",
+      "region": "West",
+      "division": "Mountain",
+      "elec_cents_kwh": 15.75,
+      "elec_prev_cents_kwh": 15.09,
+      "gas_usd_mcf": 11.74,
+      "gas_usd_therm": 1.1321,
+      "hdd": 8225,
+      "hdd_source": "NOAA NCEI Climate at a Glance - statewide annual HDD, 1991-2020 base period average",
+      "hdd_station": null,
+      "neighbors": [
+        "CO",
+        "ID",
+        "MT",
+        "NE",
+        "SD",
+        "UT"
+      ]
+    }
+  ]
+}

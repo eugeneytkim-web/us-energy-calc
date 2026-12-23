@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eugeneytkim-web.github.io/us-energy-calc/sitemap.xml
