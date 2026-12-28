@@ -6,8 +6,9 @@
 
 - 배포 URL: `https://eugeneytkim-web.github.io/us-energy-calc/` (GitHub Pages · `.github/workflows/update-rates.yml`로 매월 자동 갱신·배포)
 - `SITE_URL` 기본값도 위 주소이며, 다른 도메인을 쓰면 환경변수(또는 저장소 variable `SITE_URL`)만 바꿔 다시 빌드
-- 데이터 최종 확인: **2026-12-23 (UTC)** · 전기 **2026년 10월**(EIA, 2026-12-22 발표) · 가스 **2025년 연평균**(EIA, 2026-11-30 발표) · HDD **1991–2020**(NOAA NCEI)
-- 생성 페이지: **55개 HTML** (홈 1 + 주별 51 + 주별 목차 1 + 방법론 1 + 404 1), `sitemap.xml` URL 54개
+- 데이터 최종 확인: **2026-12-28 (UTC)** · 전기 **2025년 연간 평균**(EIA Electric Power Annual Table 2.10, 2026-10-21 발표, 최종치) · 가스 **2025년 연간 평균**(EIA Natural Gas Prices, 2026-11-30 발표) · HDD **1991–2020**(NOAA NCEI)
+- **전기·가스 기간 통일**: 두 연료 모두 **2025 회계연도(calendar-year) 연간 주별 평균**을 사용합니다. `fetch_eia_rates.py`는 두 기간이 다르면 저장을 중단하고 공개 연간 표로 폴백하므로 단월 전기 요금과 연간 가스 요금이 섞이지 않습니다.
+- 생성 페이지: **57개 HTML** (홈 1 + 주별 51 + 주별 목차 1 + 방법론 1 + About 1 + Privacy 1 + 404 1, 별도로 Search Console 소유확인 HTML 1개), `sitemap.xml` URL 56개
 
 ---
 
@@ -19,13 +20,13 @@ us-energy-calc/
 ├── data/
 │   ├── state_rates.json           ← 계산기가 쓰는 최종 데이터 (51개 주+DC, 출처·기준연월·상수 포함)
 │   ├── update_log.jsonl           ← 데이터가 바뀔 때마다 한 줄씩 쌓이는 갱신 로그 (방법론 페이지에 표시)
-│   └── raw/                       ← 수집 원본 스냅샷 (EIA 표 HTML 2개, NOAA HDD JSON) — 검증·감사용
+│   └── raw/                       ← 수집 원본 스냅샷 (EIA 연간 전기 표 HTML, EIA 가스 연간 표 HTML, NOAA HDD JSON) — 검증·감사용
 ├── scripts/
-│   ├── fetch_eia_rates.py         ← EIA·NOAA 데이터 수집 → data/state_rates.json
-│   ├── calc.py                    ← 계산 엔진 (Python 기준 구현)
+│   ├── fetch_eia_rates.py         ← EIA·NOAA 데이터 수집 → data/state_rates.json (전기·가스 동일 연도 검증)
+│   ├── calc.py                    ← 계산 엔진 (Python 기준 구현, 겨울 가스비 모드·TCO·인센티브 포함)
 │   ├── build_site.py              ← 정적 사이트 생성 → dist/
-│   ├── test_calc.py               ← 계산식·데이터 단위 테스트 (16개)
-│   └── verify_site.py             ← Playwright 실제 렌더링·상호작용·스크린샷 검증 (40개 체크)
+│   ├── test_calc.py               ← 계산식·데이터 단위 테스트 (20개)
+│   └── verify_site.py             ← Playwright 정적 SEO·렌더링·상호작용 검증 (85개 체크)
 ├── site_assets/                   ← 사이트 원본 자산 (CSS 1, JS 2)
 │   ├── style.css
 │   ├── calc-core.js               ← 브라우저용 계산 엔진 (calc.py와 동일한 식)
@@ -55,7 +56,8 @@ python3 scripts/verify_site.py
 ```
 
 `verify_site.py`는 내부적으로 임시 로컬 서버를 띄웠다가 **검증이 끝나면 반드시 종료**하고,
-콘솔 에러 0건·모바일(390px)/데스크톱(1366px) 레이아웃·JS↔Python 계산 일치를 확인한 뒤
+정적 SEO 검사(전 페이지 title·canonical·og:url·JSON-LD 무중복·sitemap 정합성, 404/About/Privacy 포함)와
+콘솔 에러 0건·모바일(390px)/데스크톱(1366px) 레이아웃·JS↔Python 계산 일치(겨울 가스비 모드, 인센티브, 회수기간, 10년 TCO 포함)를 확인한 뒤
 `downloads/us-energy-calc-preview-*.png` 스크린샷을 저장합니다.
 
 > 이 작업 환경(샌드박스)에는 Chromium 시스템 라이브러리가 `/workspace/tmp/libs/root/usr/lib/x86_64-linux-gnu`에
@@ -79,16 +81,17 @@ EIA_API_KEY=your_key python3 scripts/fetch_eia_rates.py
 
 | 항목 | 실제 출처 | 기준 | 비고 |
 |---|---|---|---|
-| 주택용 전기요금 (¢/kWh) | **EIA Electric Power Monthly, Table 5.6.A** (HTML 표 실측 수집) | **2026년 10월** (2026-12-22 발표) | 2025년 10월 값도 함께 저장(전년 대비 표시용). 잠정치라 추후 수정 가능 |
-| 주택용 가스요금 ($/Mcf) | **EIA Natural Gas Prices – Average Residential Price by State, Annual** (HTML 표 실측 수집) | **2025년 연평균** (2026-11-30 발표) | `$/therm = $/Mcf ÷ 10.37`로 환산. 10.37은 EIA 공식 FAQ의 2025년 평균 열량 1,037 Btu/cf 기준 |
+| 주택용 전기요금 (¢/kWh) | **EIA Electric Power Annual, Table 2.10** (HTML 표 실측 수집) | **2025년 연간 평균** (최종치, 2026-10-21 발표) | 2024년 값도 함께 저장(전년 대비 표시용). `$/kWh = ¢/kWh ÷ 100` |
+| 주택용 가스요금 ($/Mcf) | **EIA Natural Gas Prices – Average Residential Price by State, Annual** (HTML 표 실측 수집) | **2025년 연간 평균** (2026-11-30 발표) | `$/therm = $/Mcf ÷ 10.37`로 환산. 10.37은 EIA 공식 FAQ의 2025년 평균 열량 1,037 Btu/cf 기준 |
 | 난방도일 HDD (base 65°F) | **NOAA NCEI Climate at a Glance** statewide HDD, 1991–2020 평년값 (JSON 실측 수집) | **1991–2020** | 본토 48개 주. DC·AK·HI는 같은 기관의 1991–2020 U.S. Climate Normals 대표 관측소 값(Reagan National 4,030 / Anchorage 10,194 / Lihue 1) |
 | 전기 CO₂ 배출계수 | EIA U.S. Electricity Profile 2024: 785 lb/MWh | 2024 | 0.785 lb/kWh = 0.3561 kg/kWh (전국 평균) |
 | 천연가스 CO₂ 배출계수 | U.S. EPA GHG Emission Factors Hub (2025) Table 1: 53.06 kg CO₂/MMBtu | 2025 | = 5.306 kg/therm |
 
 **가공·추정한 부분(데이터가 아니라 계산 가정)** — 모두 방법론 페이지에 공개:
 - 주택 열손실 계수 UA: 0.20 / 0.28 / 0.40 Btu/(h·°F·sq ft) (잘 단열 / 평균 / 노후) — 계획용 기본값, 사용자가 연간 부하(MMBtu) 직접 입력 가능
+- 겨울 가스비 간편 입력: 연간 난방 부하(MMBtu) = 월 평균 겨울 가스비($) × 난방 개월 수 ÷ 가스요금($/therm) × (AFUE÷100) × 0.1. 난방 전용 청구액 기준이며 기본 6개월
 - 기본 장비: 히트펌프 HSPF2 8.5(한랭지 9.5), 가스보일러 AFUE 80%(고효율 95%)
-- 10년 누적은 물가상승·할인 없는 단순 합산. 설치비·유지비·리베이트 미포함(선택 입력 시 단순 회수기간만 계산)
+- 10년 누적은 물가상승·할인 없는 단순 합산. 설치비 차액·보조금/리베이트는 선택 입력이며 입력 시 **단순 회수기간 = (설치비 차액 − 보조금) ÷ 연간 절감액**, **10년 TCO = (설치비 차액 − 보조금) + 10년 운전비**, 가스보일러 기준 10년 TCO = 10년 운전비로 표시
 
 ## 4. 무료 배포 방법
 
@@ -147,11 +150,13 @@ EIA_API_KEY=your_key python3 scripts/fetch_eia_rates.py
 
 ## 8. 수익화 연결 (현재는 자리표시자만 있음)
 
-- **리드젠/제휴 CTA 자리**: `scripts/build_site.py`의 `cta_placeholder()` 함수입니다. 현재는 "Placeholder · not active"로
-  표시되며 아무 링크도 없습니다. 제휴 파트너(예: 설치 견적 마켓플레이스)가 정해지면 이 함수의 내용을 실제 링크·신청 폼으로
-  바꾸고, **제휴 표시 문구(disclosure)**를 함께 넣으세요. 후기·수치를 지어내지 않습니다.
+- **제휴·리드젠 링크 없음**: 이전의 "Placeholder · not active" 박스는 제거했습니다. 계산 결과 하단 **Next steps** 블록에
+  공식 인센티브 확인처(DSIRE `https://www.dsireusa.org/`, ENERGY STAR `https://www.energystar.gov/` 및 연방 세액공제 페이지),
+  지역 설치 견적 비교 안내, 유틸리티 요금제 확인 안내와 함께 **향후 파트너 링크가 추가되어도 계산 결과·순위를 바꾸지 않는다는
+  투명성 문구**만 있습니다. 실제 제휴 파트너가 정해지면 공개(disclosure)와 함께 이 블록에 추가하세요. 후기·수치를 지어내지 않습니다.
 - **AdSense**: 승인 후 받은 스크립트를 `page_head()`(또는 `<head>` 직후)와 광고 슬롯 위치에 넣고 다시 빌드하면
-  모든 페이지에 반영됩니다. 개인정보처리방침·쿠키 고지 페이지를 함께 만드는 것이 좋습니다(AdSense 정책).
+  모든 페이지에 반영됩니다. `privacy.html`·`about.html`은 준비되어 있으나, 쿠키·광고 스크립트를 실제로 넣는 시점에는
+  `privacy.html`의 "쿠키 없음/분석 도구 없음" 문구를 그에 맞게 먼저 수정하세요(AdSense 정책).
 - 광고를 붙여도 계산기 결과 영역과 면책 문구를 가리지 않도록 배치를 유지하세요.
 
 ## 9. 자동 갱신 워크플로우
@@ -162,29 +167,26 @@ EIA_API_KEY=your_key python3 scripts/fetch_eia_rates.py
 - EIA는 전월 데이터를 다음 달 말경 발표하므로, 한 달에 한 번 돌면 새 발표를 빠짐없이 집어갑니다. 급하게 최신값이 필요하면 수동 실행.
 - 변경된 데이터는 방법론 페이지 하단 **Update log** 표에 자동으로 쌓입니다.
 
-## 10. 검증 결과 요약 (2026-12-23)
+## 10. 검증 결과 요약 (2026-12-28, v2)
 
-- `build_site.py`: **55개 HTML 페이지** 생성 성공 (주별 51 + 홈 + 주별 목차 + 방법론 + 404), `sitemap.xml` URL 54개
-- `test_calc.py`: **16개 테스트 통과** — 극단값(싼/비싼 전기, AFUE 80 vs 95, HSPF2 8.5 vs 9.5, 한랭지 ME vs 온난 FL),
-  손익분기 비율 = HSPF2÷AFUE 수식 일치, 95% 보일러가 80%보다 가스 덜 씀, 한랭지 부하 > 온난지 부하 등 물리적 타당성 확인
-- `verify_site.py`: **40개 체크 전부 통과**
-  - 브라우저 콘솔/페이지 에러 0건 (데스크톱 1366px · 모바일 390px)
-  - 가로 오버플로 0px, 모바일에서 계산기 세로 스택·헤더 한 줄·넓은 표는 내부 스크롤
-  - 브라우저 JS 계산값 ↔ Python `calc.py` 계산값 3개 시나리오 **오차 0.00e+00** (동일 부동소수점)
-  - Maine(가스보일러 우세: 연 $2,427 vs 히트펌프 $3,734) · Texas(히트펌프 우세: 연 $465 vs $577) 페이지 프리셋·결과 일치
-  - 상태 전환(TX), 프리셋 선택, 직접 부하 입력, 설치비 차액 입력 시 회수기간 카드 표시, 내부 링크 전부 해결
-- 스크린샷 (`downloads/`):
-  - `us-energy-calc-preview-home-desktop.png`
-  - `us-energy-calc-preview-maine-desktop.png`
-  - `us-energy-calc-preview-texas-desktop.png`
-  - `us-energy-calc-preview-home-mobile.png`, `us-energy-calc-preview-home-mobile-results.png`
-  - `us-energy-calc-preview-maine-mobile.png`
+- `build_site.py`: **57개 HTML 페이지** 생성 성공 (주별 51 + 홈 + 주별 목차 + 방법론 + About + Privacy + 404, 별도 Search Console 확인 파일 1), `sitemap.xml` URL 56개
+- `test_calc.py`: **20개 테스트 통과** — 기존 계산식·극단값·실측 주 데이터 검증 + 겨울 가스비 부하 공식, 인센티브·회수기간·10년 TCO, 전기·가스 동일 연간 기간 검증 추가
+- `verify_site.py`: **85개 체크 전부 통과**
+  - 정적: 57개 페이지 title 고유성·description·canonical·og:url, JSON-LD 160블록 파싱 및 **중복 `https://` 없음**(브레드크럼 버그 회귀 검사), sitemap 56 URL 정합성, 51개 주 페이지 제목 `(2025 Annual Rates)` 일치, About/Privacy 내용, 구 플레이스홀더·구 출처 문구 잔존 없음
+  - 브라우저 콘솔/페이지 에러 0건 (데스크톱 1366px · 모바일 390px), 가로 오버플로 0px
+  - JS ↔ Python 계산값 오차 0.00e+00 (기본/한랭지/고전기료/인센티브가 설치비 초과 4개 시나리오 + 겨울 가스비 부하 3개 케이스)
+  - 겨울 가스비 모드(150$/6개월 → 45.3 MMBtu in TX), 설치비 $6,000·보조금 $2,500 → 순증분 $3,500·10년 TCO, 회수기간 표시 일치
+  - Copy summary & share link → 클립보드 내용 확인, 공유 URL 재접속 시 입력·결과 동일 복원
+  - DSIRE·ENERGY STAR 링크(새 창+noopener), 쿨링 안내, Next steps 표시, 내부 링크 전부 해결, About/Privacy 200 렌더링·푸터 링크 확인
+- 스크린샷 (`downloads/`): `us-energy-calc-preview-home-desktop.png`, `...-ohio-desktop.png`, `...-maine-desktop.png`, `...-texas-desktop.png`, `...-home-mobile.png`, `...-home-mobile-results.png`, `...-maine-mobile.png`
 
 ## 11. 알려진 한계
 
-- **난방 전용 비교**입니다. 히트펌프의 냉방 대체 효과(여름철 에어컨 절감)는 계산에 넣지 않았습니다.
+- **난방 전용 비교**입니다. 히트펌프의 냉방 대체 효과(여름철 에어컨 절감)는 계산에 넣지 않았고, 결과 화면의 별도 안내 박스에서 그 한계를 명시합니다.
 - 프로판·등유·전기저항·지열은 이번 버전에서 비교 대상이 아닙니다.
 - 주 평균 요금은 계시별(TOU)·소비 구간별·고정요금을 반영하지 않습니다. 실제 고지서 금액과 다를 수 있습니다.
 - HSPF2는 DOE 표준 시험값이라 실제 계절 효율은 주택·설치·냉방/난방 부하비에 따라 달라집니다(보조 저항 히트 비율을 직접 넣어 보정 가능).
-- EIA 월별 요금은 잠정치로 추후 수정됩니다. 월간 워크플로우가 다음 달에 다시 받아 반영합니다.
+- 연간 주별 평균 요금(2025)이라 최신 월별 요금 변동은 반영하지 않습니다. 두 연료를 같은 연도로 맞추기 위한 선택이며, 다음 연간 자료가 나오면 월간 워크플로우가 자동으로 집어갑니다.
+- 설치비 차액·보조금은 사용자 입력이며, 기본 설치비나 리베이트 금액은 가정하지 않습니다. 지역·장비·소득에 따라 달라지므로 DSIRE·ENERGY STAR에서 확인해야 합니다.
+- 겨울 가스비 간편 입력은 청구액이 난방 전용이라고 가정합니다(온수·조리용 가스가 섞여 있으면 여름 청구액을 먼저 뺄 것).
 - 계산 결과는 **교육·추정용**이며 시공 견적이 아닙니다. 모든 페이지에 면책 문구가 있습니다.

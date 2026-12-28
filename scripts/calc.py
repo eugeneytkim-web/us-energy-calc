@@ -75,6 +75,22 @@ def gas_therms(load_mmbtu: float, afue_pct: float) -> float:
     return load_mmbtu * 1_000_000.0 / (afue_pct / 100.0) / BTU_PER_THERM
 
 
+def load_from_winter_bill(monthly_bill: float, months: float, gas_per_therm: float, afue_pct: float) -> float:
+    """Annual heating load (MMBtu) estimated from an average monthly winter gas bill.
+
+    Annual heating gas spend ($) = monthly winter gas bill × heating months
+    Gas input (therms)          = spend ÷ gas price ($/therm)
+    Delivered heat (MMBtu)      = therms × (AFUE ÷ 100) × 0.1 MMBtu per therm
+
+    Assumes the bill covers heating only. Returns 0 when any input is missing/non-positive.
+    """
+    if monthly_bill <= 0 or months <= 0 or gas_per_therm <= 0 or afue_pct <= 0:
+        return 0.0
+    spend = monthly_bill * months
+    therms = spend / gas_per_therm
+    return therms * (afue_pct / 100.0) * (BTU_PER_THERM / 1_000_000.0)
+
+
 def compute(
     load_mmbtu: float,
     elec_per_kwh: float,
@@ -84,8 +100,17 @@ def compute(
     aux_share: float = 0.0,
     installed_cost_diff: float | None = None,
     years: int = 10,
+    heat_pump_incentive: float | None = None,
 ) -> dict:
-    """Full comparison for one heating load. Prices are in $/kWh and $/therm."""
+    """Full comparison for one heating load. Prices are in $/kWh and $/therm.
+
+    installed_cost_diff: extra upfront cost of a heat pump over a gas furnace ($).
+    heat_pump_incentive: rebates/tax credits applied to the heat pump upfront cost ($).
+      net_upfront_cost = installed_cost_diff − heat_pump_incentive
+      simple payback   = max(0, net_upfront_cost) ÷ annual fuel savings (when heat pump saves)
+      10-year TCO (HP) = net_upfront_cost + 10 × heat pump annual cost
+      10-year TCO (gas)= 10 × gas furnace annual cost (the gas furnace is the baseline)
+    """
     load_mmbtu = max(0.0, float(load_mmbtu))
     kwh = hp_electricity_kwh(load_mmbtu, hspf2, aux_share)
     therms = gas_therms(load_mmbtu, afue_pct)
@@ -115,11 +140,25 @@ def compute(
     hp_cost_per_mmbtu = hp_annual / load_mmbtu if load_mmbtu > 0 else 0.0
     gas_cost_per_mmbtu = gas_annual / load_mmbtu if load_mmbtu > 0 else 0.0
 
+    incentive = max(0.0, float(heat_pump_incentive)) if heat_pump_incentive not in (None, "") else 0.0
     payback = None
     net_after_install = None
-    if installed_cost_diff is not None and installed_cost_diff > 0 and diff > 0:
-        payback = installed_cost_diff / diff
-        net_after_install = diff * years - installed_cost_diff
+    net_upfront = None
+    tco_hp = tco_gas = tco_diff = None
+    tco_winner = None
+    if installed_cost_diff is not None and installed_cost_diff >= 0:
+        net_upfront = float(installed_cost_diff) - incentive
+        if diff > 0:
+            payback = max(0.0, net_upfront) / diff
+        net_after_install = diff * years - net_upfront
+        tco_hp = net_upfront + hp_annual * years
+        tco_gas = gas_annual * years
+        tco_diff = tco_gas - tco_hp          # positive -> heat pump has lower 10-year TCO
+        tco_scale = max(abs(tco_hp), abs(tco_gas), 1e-9)
+        if abs(tco_diff) / tco_scale < 0.005:
+            tco_winner = "tie"
+        else:
+            tco_winner = "heat_pump" if tco_diff > 0 else "gas"
 
     return {
         "load_mmbtu": load_mmbtu,
@@ -144,6 +183,12 @@ def compute(
         "cop_seasonal": hspf2 / 3.412,
         "payback_years": payback,
         "net_after_install": net_after_install,
+        "heat_pump_incentive": incentive,
+        "net_upfront_cost": net_upfront,
+        "tco_hp_10": tco_hp,
+        "tco_gas_10": tco_gas,
+        "tco_diff": tco_diff,
+        "tco_winner": tco_winner,
         "years": years,
     }
 
@@ -159,7 +204,7 @@ def compute_for_state(state: dict, scenario: dict | None = None) -> dict:
     if load is None:
         load = heating_load_mmbtu(sc["sqft"], UA_FACTORS[sc["insulation"]], state["hdd"])
     out = compute(load, elec, gas, sc["hspf2"], sc["afue"], sc["aux_share"],
-                  sc.get("installed_cost_diff"), sc.get("years", 10))
+                  sc.get("installed_cost_diff"), sc.get("years", 10), sc.get("heat_pump_incentive"))
     out["elec_per_kwh"] = elec
     out["gas_per_therm"] = gas
     out["hdd"] = state["hdd"]

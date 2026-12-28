@@ -13,10 +13,12 @@
 
   var Calc = window.UECCalc;
   var dataEl = document.getElementById("uec-state-data");
-  if (!dataEl || !Calc) { window.__UEC_ERRORS.push("missing data or calc core"); return; }
+  if (!dataEl) { return; }  // pages without the calculator (methodology, about, privacy, 404)
+  if (!Calc) { window.__UEC_ERRORS.push("missing calc core"); return; }
   var DATA = JSON.parse(dataEl.textContent);
   var STATES = DATA.states;           // [{postal, name, slug, elec_cents_kwh, gas_usd_therm, hdd}, ...]
   var US = DATA.us;                   // {elec_cents_kwh, gas_usd_therm, hdd}
+  var PERIOD = DATA.period || "2025";
   var root = document.getElementById("calculator");
   var rootPath = (root && root.getAttribute("data-root")) || "";
   var presetPostal = (root && root.getAttribute("data-preset-state")) || "";
@@ -26,11 +28,12 @@
   var el = {
     state: $("state"), elec: $("elec-price"), gas: $("gas-price"), rateHint: $("rate-hint"),
     loadModeRadios: document.querySelectorAll('input[name="loadmode"]'),
-    estimateFields: $("estimate-fields"), directFields: $("direct-fields"),
-    sqft: $("sqft"), insulation: $("insulation"), hdd: $("hdd"), loadDirect: $("load-direct"),
+    estimateFields: $("estimate-fields"), billFields: $("bill-fields"), directFields: $("direct-fields"),
+    sqft: $("sqft"), insulation: $("insulation"), hdd: $("hdd"),
+    winterBill: $("winter-bill"), billMonths: $("bill-months"), loadDirect: $("load-direct"),
     hpPreset: $("hp-preset"), hspf2: $("hspf2"), afuePreset: $("afue-preset"), afue: $("afue"),
-    auxShare: $("aux-share"), installDiff: $("install-diff"),
-    resetBtn: $("reset-btn"),
+    auxShare: $("aux-share"), installDiff: $("install-diff"), hpIncentive: $("hp-incentive"),
+    resetBtn: $("reset-btn"), copyBtn: $("copy-summary-btn"), copyStatus: $("copy-status"),
     verdict: $("verdict"), verdictTitle: $("verdict-title"), verdictSub: $("verdict-sub"),
     hpAnnual: $("res-hp-annual"), gasAnnual: $("res-gas-annual"),
     hpMeta: $("res-hp-meta"), gasMeta: $("res-gas-meta"),
@@ -41,7 +44,8 @@
     beElec: $("be-elec"), beGas: $("be-gas"),
     co2Hp: $("co2-hp"), co2Gas: $("co2-gas"), co2Diff: $("co2-diff"),
     loadDisplay: $("load-display"), hpPerMmbtu: $("res-hp-mmbtu"), gasPerMmbtu: $("res-gas-mmbtu"),
-    paybackCard: $("payback-card"), paybackYears: $("payback-years"), paybackNet: $("payback-net"), paybackCost: $("payback-cost"),
+    tcoUpfront: $("tco-upfront"), tcoIncentive: $("tco-incentive"), tcoNet: $("tco-net"),
+    tcoHp: $("tco-hp"), tcoGas: $("tco-gas"), tcoDiff: $("tco-diff"), tcoPayback: $("tco-payback"),
     assumpList: $("assumptions-list"),
     sourceStrip: $("source-strip")
   };
@@ -80,10 +84,10 @@
     el.hdd.value = Math.round(s.hdd);
     if (el.rateHint) {
       if (postal === "US") {
-        el.rateHint.textContent = "U.S. average residential price from EIA (all states).";
+        el.rateHint.textContent = "U.S. average residential prices from EIA (" + PERIOD + " annual averages for both fuels).";
       } else {
-        el.rateHint.textContent = s.name + " average: " + s.elec_cents_kwh.toFixed(2) +
-          " cents/kWh (EIA) and $" + Number(s.gas_usd_therm).toFixed(3) + "/therm ($" +
+        el.rateHint.textContent = s.name + " average (" + PERIOD + " annual, EIA): " + s.elec_cents_kwh.toFixed(2) +
+          " cents/kWh and $" + Number(s.gas_usd_therm).toFixed(3) + "/therm ($" +
           Number(s.gas_usd_mcf).toFixed(2) + "/Mcf). Edit to match your bill.";
       }
     }
@@ -96,20 +100,41 @@
     el.afue.value = "80";
     el.auxShare.value = "0";
     el.installDiff.value = "";
+    el.hpIncentive.value = "";
+    el.winterBill.value = "";
+    el.billMonths.value = "6";
     el.insulation.value = "average";
     el.sqft.value = "2000";
+    el.loadDirect.value = "60";
     setLoadMode("estimate");
   }
 
   function setLoadMode(mode) {
     el.loadModeRadios.forEach(function (r) { r.checked = (r.value === mode); });
     if (el.estimateFields) el.estimateFields.classList.toggle("hidden", mode !== "estimate");
+    if (el.billFields) el.billFields.classList.toggle("hidden", mode !== "bill");
     if (el.directFields) el.directFields.classList.toggle("hidden", mode !== "direct");
   }
   function getLoadMode() {
     var m = "estimate";
     el.loadModeRadios.forEach(function (r) { if (r.checked) m = r.value; });
     return m;
+  }
+
+  // ---------- preset sync ----------
+  function syncHpPreset() {
+    var match = false;
+    for (var i = 0; i < el.hpPreset.options.length; i++) {
+      if (el.hpPreset.options[i].value === el.hspf2.value) { el.hpPreset.value = el.hspf2.value; match = true; }
+    }
+    if (!match) el.hpPreset.value = "custom";
+  }
+  function syncAfuePreset() {
+    var match = false;
+    for (var i = 0; i < el.afuePreset.options.length; i++) {
+      if (el.afuePreset.options[i].value === el.afue.value) { el.afuePreset.value = el.afue.value; match = true; }
+    }
+    if (!match) el.afuePreset.value = "custom";
   }
 
   // ---------- read inputs ----------
@@ -121,10 +146,17 @@
     var afue = parseFloat(el.afue.value);
     var auxPct = parseFloat(el.auxShare.value);
     var aux = isFinite(auxPct) ? Math.min(50, Math.max(0, auxPct)) / 100 : 0;
+    var bill = parseFloat(el.winterBill.value);
+    var months = parseFloat(el.billMonths.value);
+    if (!isFinite(bill) || bill < 0) bill = 0;
+    if (!isFinite(months) || months < 0) months = 0;
     var loadMmbtu;
     if (mode === "direct") {
       loadMmbtu = parseFloat(el.loadDirect.value);
       if (!isFinite(loadMmbtu) || loadMmbtu < 0) loadMmbtu = 0;
+    } else if (mode === "bill") {
+      loadMmbtu = Calc.loadFromWinterBill(bill, months,
+        isFinite(gasTherm) ? gasTherm : 0, isFinite(afue) ? afue : 0);
     } else {
       var sqft = parseFloat(el.sqft.value);
       var hdd = parseFloat(el.hdd.value);
@@ -136,6 +168,9 @@
     var diffRaw = el.installDiff.value.trim();
     var installDiff = diffRaw === "" ? null : parseFloat(diffRaw);
     if (installDiff !== null && (!isFinite(installDiff) || installDiff < 0)) installDiff = null;
+    var incRaw = el.hpIncentive.value.trim();
+    var incentive = incRaw === "" ? 0 : parseFloat(incRaw);
+    if (!isFinite(incentive) || incentive < 0) incentive = 0;
 
     return {
       mode: mode,
@@ -147,11 +182,95 @@
       auxShare: aux,
       loadMmbtu: loadMmbtu,
       installedCostDiff: installDiff,
+      heatPumpIncentive: incentive,
       years: 10,
       sqft: parseFloat(el.sqft.value) || 0,
       hdd: parseFloat(el.hdd.value) || 0,
-      insulation: el.insulation.value
+      insulation: el.insulation.value,
+      bill: bill,
+      months: months
     };
+  }
+
+  // ---------- share link / summary ----------
+  function buildShareParams() {
+    var inp = getInputs();
+    var p = new URLSearchParams();
+    if (inp.postal) p.set("state", inp.postal);
+    p.set("elec", inp.elecPerKwh);
+    p.set("gas", inp.gasPerTherm);
+    p.set("mode", inp.mode);
+    if (inp.mode === "estimate") {
+      p.set("sqft", inp.sqft);
+      p.set("hdd", inp.hdd);
+      p.set("ins", inp.insulation);
+    } else if (inp.mode === "bill") {
+      p.set("bill", inp.bill);
+      p.set("months", inp.months);
+    } else {
+      p.set("load", inp.loadMmbtu);
+    }
+    p.set("hspf2", inp.hspf2);
+    p.set("afue", inp.afuePct);
+    p.set("aux", Math.round(inp.auxShare * 100));
+    if (inp.installedCostDiff !== null) p.set("install", inp.installedCostDiff);
+    if (inp.heatPumpIncentive > 0) p.set("incentive", inp.heatPumpIncentive);
+    return p;
+  }
+  function buildShareUrl() {
+    var base = window.location.href.split("#")[0].split("?")[0];
+    return base + "?" + buildShareParams().toString();
+  }
+  function buildSummaryText() {
+    var inp = getInputs();
+    var r = Calc.compute(inp);
+    var sObj = inp.postal === "US" ? null : stateByPostal(inp.postal);
+    var place = inp.postal === "US" ? "U.S. average" : (sObj ? sObj.name : inp.postal);
+    var modeText = inp.mode === "estimate" ? "estimated from home size & climate"
+      : (inp.mode === "bill" ? "estimated from winter gas bill" : "entered directly");
+    var lines = [];
+    lines.push("Heat pump vs. gas furnace — estimated heating cost");
+    lines.push("State: " + place + " | Electricity $" + inp.elecPerKwh.toFixed(4) + "/kWh, gas $" +
+      inp.gasPerTherm.toFixed(4) + "/therm (EIA " + PERIOD + " annual state averages)");
+    lines.push("Annual heating load: " + fmtNum(r.loadMmbtu, 1) + " MMBtu (" + modeText + ")");
+    lines.push("Heat pump (HSPF2 " + fmtNum(inp.hspf2, 1) + "): " + fmtMoney(r.hpAnnual) + "/yr (" + fmtNum(r.hpKwh, 0) + " kWh)");
+    lines.push("Gas furnace (" + fmtNum(inp.afuePct, 0) + "% AFUE): " + fmtMoney(r.gasAnnual) + "/yr (" + fmtNum(r.gasTherms, 0) + " therms)");
+    if (r.cheaper === "heat_pump") lines.push("Annual difference: heat pump " + fmtMoney(Math.abs(r.annualDiff)) + " less per year");
+    else if (r.cheaper === "gas") lines.push("Annual difference: gas furnace " + fmtMoney(Math.abs(r.annualDiff)) + " less per year");
+    else lines.push("Annual difference: about the same");
+    if (r.tcoHp10 !== null) {
+      lines.push("Upfront: " + fmtMoney(inp.installedCostDiff) + " extra, minus " + fmtMoney(r.heatPumpIncentive) +
+        " incentives = net " + fmtMoney(r.netUpfrontCost));
+      lines.push("10-year TCO: heat pump " + fmtMoney(r.tcoHp10) + " vs gas furnace " + fmtMoney(r.tcoGas10) +
+        (r.paybackYears !== null ? " | simple payback: " + (r.paybackYears === 0 ? "immediate" : fmtNum(r.paybackYears, 1) + " years")
+          : " | no payback (heat pump costs more to run)"));
+    }
+    lines.push("Link: " + buildShareUrl());
+    lines.push("Estimate only — not a quote. Data: EIA " + PERIOD + " annual averages, NOAA HDD 1991–2020.");
+    return lines.join("\n");
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
   }
 
   // ---------- render ----------
@@ -160,8 +279,13 @@
     var r = Calc.compute(inp);
 
     // Load display
-    el.loadDisplay.textContent = fmtNum(r.loadMmbtu, 1) + " MMBtu / yr" +
-      (inp.mode === "estimate" ? " (estimated from home size and climate)" : " (entered directly)");
+    if (inp.mode === "bill" && !(r.loadMmbtu > 0)) {
+      el.loadDisplay.textContent = "Enter your average monthly winter gas bill";
+    } else {
+      el.loadDisplay.textContent = fmtNum(r.loadMmbtu, 1) + " MMBtu / yr" +
+        (inp.mode === "estimate" ? " (estimated from home size and climate)"
+          : (inp.mode === "bill" ? " (estimated from winter gas bill)" : " (entered directly)"));
+    }
 
     // Stat cards
     el.hpAnnual.textContent = fmtMoney(r.hpAnnual);
@@ -234,33 +358,104 @@
       el.co2Diff.textContent = "Heat pump emits " + fmtNum(co2Abs, 0) + " kg more (" + fmtNum(100 * co2Abs / co2Base, 0) + "% higher)";
     }
 
-    // Payback (optional)
-    if (r.paybackYears !== null) {
-      el.paybackCard.classList.remove("hidden");
-      el.paybackCost.textContent = fmtMoney(inp.installedCostDiff);
-      el.paybackYears.textContent = fmtNum(r.paybackYears, 1) + " years";
-      el.paybackNet.textContent = (r.netAfterInstall >= 0 ? "+" : "−") + fmtMoney(Math.abs(r.netAfterInstall)) +
-        " over " + r.years + " years";
+    // 10-year TCO & payback (always visible)
+    if (r.netUpfrontCost !== null) {
+      el.tcoUpfront.textContent = fmtMoney(inp.installedCostDiff);
+      el.tcoIncentive.textContent = "− " + fmtMoney(r.heatPumpIncentive);
+      el.tcoNet.textContent = (r.netUpfrontCost < 0 ? "− " : "") + fmtMoney(Math.abs(r.netUpfrontCost));
+      el.tcoHp.textContent = fmtMoney(r.tcoHp10);
+      el.tcoGas.textContent = fmtMoney(r.tcoGas10);
+      var tcoAbs = Math.abs(r.tcoDiff);
+      if (r.tcoWinner === "tie") {
+        el.tcoDiff.textContent = "About the same over 10 years";
+      } else if (r.tcoWinner === "heat_pump") {
+        el.tcoDiff.textContent = "Heat pump lower by " + fmtMoney(tcoAbs) + " over 10 years";
+      } else {
+        el.tcoDiff.textContent = "Gas furnace lower by " + fmtMoney(tcoAbs) + " over 10 years";
+      }
+      if (r.paybackYears !== null) {
+        el.tcoPayback.textContent = r.paybackYears === 0
+          ? "Immediate (net upfront cost is $0 or less)"
+          : fmtNum(r.paybackYears, 1) + " years";
+      } else {
+        el.tcoPayback.textContent = "None — heat pump costs more to run at these inputs";
+      }
     } else {
-      el.paybackCard.classList.add("hidden");
+      el.tcoUpfront.textContent = "Not entered";
+      el.tcoIncentive.textContent = inp.heatPumpIncentive > 0 ? "− " + fmtMoney(inp.heatPumpIncentive) : "Not entered";
+      el.tcoNet.textContent = "Enter upfront cost to include";
+      el.tcoHp.textContent = fmtMoney(r.hpTotal) + " (operating only)";
+      el.tcoGas.textContent = fmtMoney(r.gasTotal) + " (operating only)";
+      var opDiff = Math.abs(r.savingsTotal);
+      var opWord = r.cheaper === "heat_pump" ? "Heat pump lower by " + fmtMoney(opDiff)
+        : (r.cheaper === "gas" ? "Gas furnace lower by " + fmtMoney(opDiff) : "About the same");
+      el.tcoDiff.textContent = opWord + " (operating only)";
+      el.tcoPayback.textContent = "— (enter upfront cost)";
     }
 
     // Assumptions list
     var sName = inp.postal === "US" ? "the U.S. average" : (stateByPostal(inp.postal) || {}).name;
     var insLabel = el.insulation.options[el.insulation.selectedIndex] ? el.insulation.options[el.insulation.selectedIndex].text : inp.insulation;
+    var loadLine;
+    if (inp.mode === "estimate") {
+      loadLine = "Annual heating load: " + fmtNum(r.loadMmbtu, 1) + " MMBtu = " + fmtNum(inp.sqft, 0) + " sq ft × " +
+        fmtNum(Calc.UA_FACTORS[inp.insulation] || 0, 2) + " Btu/(h·°F·sq ft) × " + fmtNum(inp.hdd, 0) + " HDD × 24 h — " + insLabel;
+    } else if (inp.mode === "bill") {
+      loadLine = "Annual heating load: " + fmtNum(r.loadMmbtu, 1) + " MMBtu = " + fmtMoney(inp.bill) + " × " +
+        fmtNum(inp.months, 0) + " months ÷ " + fmtMoney(inp.gasPerTherm, 3) + "/therm × " + fmtNum(inp.afuePct, 0) +
+        "% AFUE × 0.1 MMBtu/therm (winter gas bill, heating only — enter the bill above)";
+    } else {
+      loadLine = "Annual heating load: " + fmtNum(r.loadMmbtu, 1) + " MMBtu (entered directly)";
+    }
     var items = [
       "Electricity: " + fmtMoney(inp.elecPerKwh, 3) + "/kWh · Natural gas: " + fmtMoney(inp.gasPerTherm, 3) +
-        "/therm" + (sName ? " (" + sName + " averages, editable above)" : ""),
-      "Annual heating load: " + fmtNum(r.loadMmbtu, 1) + " MMBtu" +
-        (inp.mode === "estimate" ? " = " + fmtNum(inp.sqft, 0) + " sq ft × " + fmtNum(Calc.UA_FACTORS[inp.insulation] || 0, 2) +
-          " Btu/(h·°F·sq ft) × " + fmtNum(inp.hdd, 0) + " HDD × 24 h" : " (entered directly)") +
-        (inp.mode === "estimate" ? " — " + insLabel : ""),
+        "/therm" + (sName ? " (" + sName + " EIA " + PERIOD + " annual averages, editable above)" : ""),
+      loadLine,
       "Heat pump: HSPF2 " + fmtNum(inp.hspf2, 1) + " → seasonal COP " + fmtNum(r.copSeasonal, 2) +
         "; backup resistance heat supplies " + fmtNum(inp.auxShare * 100, 0) + "% of the load",
       "Gas furnace: " + fmtNum(inp.afuePct, 0) + "% AFUE",
       "10-year totals are simple sums with constant prices (no inflation, discounting or maintenance)."
     ];
-    el.assumpList.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+    if (r.netUpfrontCost !== null) {
+      items.push("Upfront: " + fmtMoney(inp.installedCostDiff) + " extra − " + fmtMoney(r.heatPumpIncentive) +
+        " incentives = net " + fmtMoney(r.netUpfrontCost) + "; 10-year TCO and simple payback are shown above.");
+    }
+    el.assumpList.innerHTML = items.map(function (t) {
+      return "<li>" + t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</li>";
+    }).join("");
+  }
+
+  // ---------- URL parameters (shareable links) ----------
+  function applyQueryParams() {
+    var qp;
+    try { qp = new URLSearchParams(window.location.search); } catch (err) { return; }
+    var stateParam = qp.get("state");
+    if (stateParam && (stateParam.toUpperCase() === "US" || stateByPostal(stateParam.toUpperCase()))) {
+      applyJurisdiction(stateParam.toUpperCase());
+    }
+    function num(key) {
+      var v = qp.get(key);
+      if (v === null || v === "") return null;
+      var n = parseFloat(v);
+      return isFinite(n) ? n : null;
+    }
+    var v;
+    if ((v = num("elec")) !== null) el.elec.value = String(v);
+    if ((v = num("gas")) !== null) el.gas.value = String(v);
+    if ((v = num("hdd")) !== null) el.hdd.value = String(v);
+    if ((v = num("sqft")) !== null) el.sqft.value = String(v);
+    var ins = qp.get("ins");
+    if (ins === "well" || ins === "average" || ins === "poor") el.insulation.value = ins;
+    var mode = qp.get("mode");
+    if (mode === "estimate" || mode === "bill" || mode === "direct") setLoadMode(mode);
+    if ((v = num("bill")) !== null) el.winterBill.value = String(v);
+    if ((v = num("months")) !== null) el.billMonths.value = String(v);
+    if ((v = num("load")) !== null) el.loadDirect.value = String(v);
+    if ((v = num("hspf2")) !== null) { el.hspf2.value = String(v); syncHpPreset(); }
+    if ((v = num("afue")) !== null) { el.afue.value = String(v); syncAfuePreset(); }
+    if ((v = num("aux")) !== null) el.auxShare.value = String(v);
+    if ((v = num("install")) !== null) el.installDiff.value = String(v);
+    if ((v = num("incentive")) !== null) el.hpIncentive.value = String(v);
   }
 
   // ---------- events ----------
@@ -268,7 +463,8 @@
     applyJurisdiction(el.state.value);
     render();
   });
-  [el.elec, el.gas, el.hdd, el.sqft, el.loadDirect, el.auxShare, el.installDiff].forEach(function (node) {
+  [el.elec, el.gas, el.hdd, el.sqft, el.loadDirect, el.winterBill, el.billMonths,
+    el.auxShare, el.installDiff, el.hpIncentive].forEach(function (node) {
     if (node) node.addEventListener("input", render);
   });
   el.insulation.addEventListener("change", render);
@@ -279,30 +475,25 @@
   el.afuePreset.addEventListener("change", function () {
     if (el.afuePreset.value !== "custom") { el.afue.value = el.afuePreset.value; render(); }
   });
-  el.hspf2.addEventListener("input", function () {
-    var match = false;
-    for (var i = 0; i < el.hpPreset.options.length; i++) {
-      if (el.hpPreset.options[i].value === el.hspf2.value) { el.hpPreset.value = el.hspf2.value; match = true; }
-    }
-    if (!match) el.hpPreset.value = "custom";
-    render();
-  });
-  el.afue.addEventListener("input", function () {
-    var match = false;
-    for (var i = 0; i < el.afuePreset.options.length; i++) {
-      if (el.afuePreset.options[i].value === el.afue.value) { el.afuePreset.value = el.afue.value; match = true; }
-    }
-    if (!match) el.afuePreset.value = "custom";
-    render();
-  });
+  el.hspf2.addEventListener("input", function () { syncHpPreset(); render(); });
+  el.afue.addEventListener("input", function () { syncAfuePreset(); render(); });
   el.loadModeRadios.forEach(function (r) {
     r.addEventListener("change", function () { setLoadMode(getLoadMode()); render(); });
   });
   el.resetBtn.addEventListener("click", function () {
     applyDefaultEfficiencies();
     applyJurisdiction(el.state.value);
+    if (el.copyStatus) el.copyStatus.textContent = "";
     render();
   });
+  if (el.copyBtn) {
+    el.copyBtn.addEventListener("click", function () {
+      var text = buildSummaryText();
+      copyText(text).then(function (ok) {
+        if (el.copyStatus) el.copyStatus.textContent = ok ? "Copied summary & link to clipboard." : "Copy failed — select the text manually.";
+      });
+    });
+  }
 
   // ---------- boot ----------
   buildStateSelect();
@@ -315,8 +506,15 @@
     } catch (err) { /* URLSearchParams unsupported: ignore */ }
   }
   applyJurisdiction(initial || "US");
+  applyQueryParams();
   render();
 
-  window.UEC_APP = { getInputs: getInputs, render: render, getState: function () { return Calc.compute(getInputs()); } };
+  window.UEC_APP = {
+    getInputs: getInputs,
+    render: render,
+    getState: function () { return Calc.compute(getInputs()); },
+    buildShareUrl: buildShareUrl,
+    buildSummaryText: buildSummaryText
+  };
   window.__UEC_READY = true;
 })();

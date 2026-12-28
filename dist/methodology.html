@@ -4,18 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Methodology, Formulas and Data Sources</title>
-<meta name="description" content="How the heat pump vs. gas furnace calculator works: formulas, unit conversions, EIA and NOAA data sources, emission factors, assumptions, limitations and the automatic update log.">
+<meta name="description" content="How the heat pump vs. gas furnace calculator works: matched EIA 2025 annual electricity and gas prices, NOAA degree days, formulas for load, payback and 10-year TCO, emission factors, limitations and the update log.">
 <link rel="canonical" href="https://eugeneytkim-web.github.io/us-energy-calc/methodology.html">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#12253a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heat Pump vs Gas Furnace Calculator">
 <meta property="og:title" content="Methodology, Formulas and Data Sources">
-<meta property="og:description" content="How the heat pump vs. gas furnace calculator works: formulas, unit conversions, EIA and NOAA data sources, emission factors, assumptions, limitations and the automatic update log.">
+<meta property="og:description" content="How the heat pump vs. gas furnace calculator works: matched EIA 2025 annual electricity and gas prices, NOAA degree days, formulas for load, payback and 10-year TCO, emission factors, limitations and the update log.">
 <meta property="og:url" content="https://eugeneytkim-web.github.io/us-energy-calc/methodology.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://eugeneytkim-web.github.io/us-energy-calc/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Methodology",
+   "item": "https://eugeneytkim-web.github.io/us-energy-calc/methodology.html"
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +60,8 @@
       <p class="eyebrow">Transparency</p>
       <h1>Methodology, formulas and data sources</h1>
       <p class="lede">Every number this site shows comes from a public U.S. government dataset or from a formula listed
-      below. Data was last checked on <strong>December 23, 2026</strong>; the automatic update log is at the bottom of this page.</p>
+      below. Data was last checked on <strong>December 28, 2026</strong>; the next automatic update is scheduled for
+      <strong>January 1, 2027</strong> (monthly on the 1st, 06:00 UTC). The update log is at the bottom of this page.</p>
     </div>
   </section>
 
@@ -51,12 +72,21 @@
         <table class="data fixed">
           <colgroup><col style="width:17%"><col style="width:35%"><col style="width:10%"><col style="width:12%"><col style="width:26%"></colgroup>
           <thead><tr><th>Dataset</th><th>Source and table</th><th>Period</th><th>Release</th><th>Link</th></tr></thead>
-          <tbody><tr><td><strong>Residential electricity price by state</strong></td><td>EIA Electric Power Monthly, Table 5.6.A (Residential column, cents/kWh)</td><td>October 2026</td><td>December 22, 2026</td><td><a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" rel="nofollow noopener" target="_blank">www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a</a></td></tr><tr><td><strong>Residential natural gas price by state</strong></td><td>EIA Natural Gas Prices — Average Residential Price by State, annual ($/Mcf). Converted to $/therm: ÷ 10.37</td><td>2025 annual</td><td>11/30/2026</td><td><a href="https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm" rel="nofollow noopener" target="_blank">www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm</a></td></tr><tr><td><strong>Heating degree days (base 65 °F)</strong></td><td>NOAA NCEI Climate at a Glance — statewide annual HDD, 1991–2020 base period average; 1991–2020 U.S. Climate Normals at representative stations for DC and AK</td><td>1991–2020</td><td>static normals</td><td><a href="https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/" rel="nofollow noopener" target="_blank">www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/</a></td></tr><tr><td><strong>Electricity CO₂ factor</strong></td><td>EIA U.S. Electricity Profile 2024: 785 lb CO₂/MWh (0.785 lb/kWh = 0.356 kg/kWh)</td><td>2024</td><td>Nov 2025</td><td><a href="https://www.eia.gov/electricity/state/" rel="nofollow noopener" target="_blank">www.eia.gov/electricity/state/</a></td></tr><tr><td><strong>Natural gas CO₂ factor</strong></td><td>U.S. EPA GHG Emission Factors Hub (2025), Table 1: 53.06 kg CO₂/MMBtu (5.306 kg/therm)</td><td>2025</td><td>Jan 2025</td><td><a href="https://www.epa.gov/climateleadership/ghg-emission-factors-hub" rel="nofollow noopener" target="_blank">www.epa.gov/climateleadership/ghg-emission-factors-hub</a></td></tr><tr><td><strong>Natural gas heat content</strong></td><td>EIA FAQ: U.S. average delivered natural gas 1,037 Btu/cf (1 Mcf = 10.37 therms)</td><td>2025</td><td>—</td><td><a href="https://www.eia.gov/tools/faqs/faq.php?id=45" rel="nofollow noopener" target="_blank">www.eia.gov/tools/faqs/faq.php?id=45</a></td></tr></tbody>
+          <tbody><tr><td><strong>Residential electricity price by state</strong></td><td>EIA Electric Power Annual, Table 2.10 — Average Price of Electricity to Ultimate Customers by State (Residential column, cents/kWh, calendar-year annual average, final data)</td><td>2025 annual</td><td>October 21, 2026</td><td><a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html" rel="nofollow noopener" target="_blank">www.eia.gov/electricity/annual/table.php?t=epa_02_10.html</a></td></tr><tr><td><strong>Residential natural gas price by state</strong></td><td>EIA Natural Gas Prices — Average Residential Price by State, annual ($/Mcf). Converted to $/therm: ÷ 10.37</td><td>2025 annual</td><td>November 30, 2026</td><td><a href="https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm" rel="nofollow noopener" target="_blank">www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm</a></td></tr><tr><td><strong>Heating degree days (base 65 °F)</strong></td><td>NOAA NCEI Climate at a Glance — statewide annual HDD, 1991–2020 base period average; 1991–2020 U.S. Climate Normals at representative stations for DC and AK</td><td>1991–2020</td><td>static normals</td><td><a href="https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/" rel="nofollow noopener" target="_blank">www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/</a></td></tr><tr><td><strong>Electricity CO₂ factor</strong></td><td>EIA U.S. Electricity Profile 2024: 785 lb CO₂/MWh (0.785 lb/kWh = 0.356 kg/kWh)</td><td>2024</td><td>Nov 2025</td><td><a href="https://www.eia.gov/electricity/state/" rel="nofollow noopener" target="_blank">www.eia.gov/electricity/state/</a></td></tr><tr><td><strong>Natural gas CO₂ factor</strong></td><td>U.S. EPA GHG Emission Factors Hub (2025), Table 1: 53.06 kg CO₂/MMBtu (5.306 kg/therm)</td><td>2025</td><td>Jan 2025</td><td><a href="https://www.epa.gov/climateleadership/ghg-emission-factors-hub" rel="nofollow noopener" target="_blank">www.epa.gov/climateleadership/ghg-emission-factors-hub</a></td></tr><tr><td><strong>Natural gas heat content</strong></td><td>EIA FAQ: U.S. average delivered natural gas 1,037 Btu/cf (1 Mcf = 10.37 therms)</td><td>2025</td><td>—</td><td><a href="https://www.eia.gov/tools/faqs/faq.php?id=45" rel="nofollow noopener" target="_blank">www.eia.gov/tools/faqs/faq.php?id=45</a></td></tr></tbody>
         </table>
       </div>
       <p class="small">State prices are averages across all residential customers in each state. They include
-      commodity and delivery charges as reported to EIA, but not every fixed monthly charge, tax or rider on your bill.
-      EIA monthly figures are preliminary and may be revised.</p>
+      commodity and delivery charges as reported to EIA, but not every fixed monthly charge, tax or rider on your bill.</p>
+
+      <div class="callout" id="period-alignment">
+        <h3>Same period for both fuels: calendar-year 2025 annual averages</h3>
+        <p>Electricity (EIA Electric Power Annual, Table 2.10) and natural gas (EIA Natural Gas Prices, annual) are both
+        <strong>calendar-year 2025 state residential averages</strong> from the U.S. Energy Information
+        Administration. Using matched annual data avoids distorting the comparison — for example, comparing a single autumn
+        month of electricity prices with a full-year gas average — and averages out seasonal price swings in both fuels.
+        The monthly update script checks that the two sources report the same year and only saves a new dataset when they match;
+        if the sources differ, it falls back to the public annual tables so the periods stay aligned.</p>
+      </div>
 
       <h3>Heating degree days for DC, Alaska and Hawaii</h3>
       <p>NOAA's Climate at a Glance statewide HDD series covers the 48 contiguous states. For the remaining jurisdictions
@@ -98,6 +128,25 @@ Gas furnace cost = therms × gas price ($/therm)
 Difference       = gas furnace cost − heat pump cost   (positive = heat pump cheaper)
 10-year total    = annual cost × 10   (constant prices, no discounting)</div>
 
+      <h3 id="bill">Annual heating load from a winter gas bill</h3>
+      <div class="formula">Annual heating gas spend ($) = average monthly winter gas bill ($) × heating months
+Gas input (therms)           = spend ÷ gas price ($/therm)
+Annual heating load (MMBtu)  = therms × (AFUE ÷ 100) × 0.1 MMBtu per therm</div>
+      <p>This optional input mode converts a monthly winter gas bill into an annual heating load. It assumes the bill amount
+      is for heating only and that the same monthly bill applies for the number of heating months you enter (default 6).
+      If your gas bill also covers a water heater, stove or dryer, subtract your typical summer (non-heating) gas bill first.
+      The resulting load is an estimate and depends on the furnace efficiency (AFUE) you enter above.</p>
+
+      <h3>Installed cost, incentives, payback and 10-year TCO</h3>
+      <div class="formula">Net upfront cost          = installed heat pump cost − installed gas furnace cost − heat pump incentives/rebates
+Simple payback (years)    = net upfront cost ÷ annual fuel savings   (heat pump cheaper to run; 0 if net cost ≤ 0)
+10-year TCO (heat pump)   = net upfront cost + 10 × heat pump annual cost
+10-year TCO (gas furnace) = 10 × gas furnace annual cost   (the gas furnace is the baseline)
+10-year difference        = gas furnace TCO − heat pump TCO</div>
+      <p>The installed cost premium and incentives are optional user inputs; the site does not assume a default installation
+      price or rebate because both vary widely by location, equipment and household income. Incentives and tax credits listed
+      on DSIRE and ENERGY STAR should be confirmed for your address and tax situation.</p>
+
       <h3>Break-even electricity-to-gas price ratio</h3>
       <div class="formula">Cost per Btu equal when:  P_elec ÷ (HSPF2 × 1,000) = P_gas ÷ (AFUE/100 × 100,000)
   ⇒ P_elec ÷ P_gas = HSPF2 ÷ AFUE        (with no backup heat)
@@ -117,50 +166,64 @@ Gas furnace CO₂ (kg) = therms × 5.306</div>
       <ul>
         <li>Default home: 2,000 sq ft, average insulation (UA 0.28), state HDD from NOAA 1991–2020 normals.</li>
         <li>Default equipment: standard heat pump HSPF2 8.5; gas furnace 80% AFUE; no backup heat.</li>
+        <li>Prices: EIA 2025 annual state averages for both electricity and natural gas (calendar-year 2025) — the same period for both fuels.</li>
+        <li>Winter gas bill mode: assumes the average monthly winter bill is for heating only and applies for the number of
+          heating months entered (default 6). It uses the gas price and furnace AFUE entered above to convert the bill into
+          delivered heat (MMBtu).</li>
         <li>10-year comparison: simple sum at today's prices — no price escalation, inflation, discounting, maintenance
           or equipment lifetime adjustment.</li>
-        <li>Simple payback (optional): installed cost premium ÷ annual fuel savings; incentives and tax credits excluded.</li>
+        <li>Simple payback and 10-year TCO (optional): use the installed cost premium and heat pump incentives/rebates you
+          enter. Payback = net upfront cost ÷ annual fuel savings; TCO = net upfront cost + 10 years of operating cost.
+          Incentives are applied to the heat pump only; no default rebate or installation price is assumed.</li>
       </ul>
 
       <h2>5. Limitations</h2>
       <ul>
         <li>Heating only. A heat pump's air-conditioning value is not credited; in mild or hot states that omission can make
-          the heat pump look worse relative to a gas furnace plus a separate air conditioner.</li>
+          the heat pump look worse relative to a gas furnace plus a separate air conditioner. If you are also replacing an
+          air conditioner, the heat pump's cooling benefit can make it more attractive than the heating numbers alone, but
+          its value depends on your cooling use, climate and equipment and is not estimated in dollars here.</li>
         <li>No comparison with propane, fuel oil, electric resistance or geothermal systems in this version.</li>
         <li>State-average prices are not your utility's tariff. Time-of-use rates, delivery charges, minimum bills and seasonal
           tiers are not modeled.</li>
         <li>The HSPF2/AFUE ratings are standardized test values; real performance varies with sizing, ducts, thermostat
           settings, house airtightness and climate severity.</li>
         <li>Installed costs, permitting, electrical panel upgrades, ductwork and rebates vary by location and are not estimated
-          here.</li>
+          here — enter your own quotes and incentives to see payback and TCO.</li>
       </ul>
 
-      <h2>6. Update log</h2>
-      <p>The site is regenerated by a scheduled GitHub Actions workflow that fetches the latest EIA and NOAA data, runs the
-      unit tests and rebuilds the static pages. Each fetch that changes the data adds an entry here.</p>
+      <h2>6. Update log and schedule</h2>
+      <p>The site is regenerated by a scheduled GitHub Actions workflow that runs on the 1st of every month at 06:00 UTC
+      (15:00 Korea Standard Time). It fetches the latest EIA and NOAA data, checks that the electricity and natural gas
+      periods match, runs the unit tests and rebuilds the static pages. Each fetch that changes the data adds an entry here.
+      Last checked: <strong>December 28, 2026</strong> · Next automatic update: <strong>January 1, 2027</strong>.</p>
       <div class="table-scroll">
         <table class="data update-log">
           <thead><tr><th>Fetched (UTC)</th><th>Method</th><th>Electricity period</th><th>Gas period</th><th class="num">States</th><th>Data hash</th></tr></thead>
-          <tbody><tr><td class="nowrap">2026-12-23T12:26:17Z</td><td>Public EIA HTML tables (no API key)</td><td>2026-10</td><td>2025</td><td class="num">51</td><td><code>ad6913521f246c8f</code></td></tr><tr><td class="nowrap">2026-12-23T12:31:55Z</td><td>Public EIA HTML tables (no API key)</td><td>2026-10</td><td>2025</td><td class="num">51</td><td><code>82e4725bdeca3282</code></td></tr></tbody>
+          <tbody><tr><td class="nowrap">2026-12-23T12:26:17Z</td><td>Public EIA HTML tables (no API key)</td><td>2026-10</td><td>2025</td><td class="num">51</td><td><code>ad6913521f246c8f</code></td></tr><tr><td class="nowrap">2026-12-23T12:31:55Z</td><td>Public EIA HTML tables (no API key)</td><td>2026-10</td><td>2025</td><td class="num">51</td><td><code>82e4725bdeca3282</code></td></tr><tr><td class="nowrap">2026-12-28T03:56:31Z</td><td>Public EIA HTML tables (no API key)</td><td>2025</td><td>2025</td><td class="num">51</td><td><code>9f51183261ef223e</code></td></tr></tbody>
         </table>
       </div>
-      <p class="small">Current build: 2026-12-23T12:59:50Z · data/state_rates.json ·
+      <p class="small">Current build: 2026-12-28T04:06:54Z · data/state_rates.json ·
       <a href="index.html">Back to the calculator</a></p>
 
-      <p class="disclaimer">This calculator gives educational estimates from state-average prices and simplified
+      <p class="disclaimer">This calculator gives educational estimates from state-average annual prices and simplified
     engineering assumptions. It is not a quote, an energy audit, or professional advice, and it does not account for
-    your specific equipment, ductwork, thermostat schedule, utility tariffs, taxes or incentives.</p>
+    your specific equipment, ductwork, thermostat schedule, utility tariffs, taxes or all incentives. Check current
+    incentives with the official sources linked in the results and confirm costs with licensed local contractors.</p>
     </div>
   </section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p>Heat Pump vs Gas Furnace Calculator — data from the U.S. Energy Information Administration (EIA) and NOAA NCEI.
-    Last checked December 23, 2026. Educational estimates only, not a quote or professional advice.</p>
+    <p>Heat Pump vs Gas Furnace Calculator — independent calculator. Prices: U.S. EIA 2025 annual state averages for both electricity and natural gas. Climate: NOAA NCEI
+    heating degree days (1991-2020). Data last checked December 28, 2026; next automatic
+    update January 1, 2027 (monthly on the 1st). Educational estimates only, not a quote or professional advice.</p>
     <nav aria-label="Footer">
       <a href="index.html">Calculator</a>
       <a href="states/index.html">By state</a>
       <a href="methodology.html">Methodology &amp; sources</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
     </nav>
   </div>
 </footer>

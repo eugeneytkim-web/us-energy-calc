@@ -116,9 +116,88 @@ class TestFormulas(unittest.TestCase):
         self.assertEqual(r["gas_annual"], 0)
         self.assertEqual(r["cheaper"], "tie")
 
+    def test_load_from_winter_bill(self):
+        # $150/mo x 6 months = $900; at $1.50/therm -> 600 therms; 80% AFUE -> 480 therms delivered = 48 MMBtu
+        self.assertAlmostEqual(calc.load_from_winter_bill(150, 6, 1.50, 80), 48.0, places=9)
+        # Formula components: spend / price * (AFUE/100) * 0.1
+        self.assertAlmostEqual(calc.load_from_winter_bill(200, 5, 2.00, 95), 200 * 5 / 2.00 * 0.95 * 0.1, places=9)
+        # Proportional to bill and months; higher furnace efficiency means more delivered heat from the same gas
+        self.assertAlmostEqual(calc.load_from_winter_bill(300, 6, 1.50, 80),
+                               2 * calc.load_from_winter_bill(150, 6, 1.50, 80), places=9)
+        self.assertAlmostEqual(calc.load_from_winter_bill(150, 12, 1.50, 80),
+                               2 * calc.load_from_winter_bill(150, 6, 1.50, 80), places=9)
+        self.assertGreater(calc.load_from_winter_bill(150, 6, 1.50, 95),
+                           calc.load_from_winter_bill(150, 6, 1.50, 80))
+        # Missing/invalid inputs give zero load
+        self.assertEqual(calc.load_from_winter_bill(0, 6, 1.50, 80), 0.0)
+        self.assertEqual(calc.load_from_winter_bill(150, 0, 1.50, 80), 0.0)
+        self.assertEqual(calc.load_from_winter_bill(150, 6, 0, 80), 0.0)
+        self.assertEqual(calc.load_from_winter_bill(150, 6, 1.50, 0), 0.0)
+        # End-to-end: bill mode load fed into compute gives the same annual costs as entering that load directly
+        load = calc.load_from_winter_bill(150, 6, 1.50, 80)
+        r_bill = calc.compute(load, 0.16, 1.50, 8.5, 80)
+        r_direct = calc.compute(48.0, 0.16, 1.50, 8.5, 80)
+        self.assertAlmostEqual(r_bill["hp_annual"], r_direct["hp_annual"], places=9)
+        self.assertAlmostEqual(r_bill["gas_annual"], r_direct["gas_annual"], places=9)
+
+    def test_total_cost_of_ownership_and_incentives(self):
+        base = calc.compute(100, 0.10, 2.00, 9.0, 80, 0.0)
+        self.assertGreater(base["annual_diff"], 0)  # heat pump cheaper to run
+        self.assertIsNone(base["net_upfront_cost"])
+        self.assertIsNone(base["tco_hp_10"])
+
+        # $4,000 extra upfront and $1,500 incentive -> $2,500 net upfront
+        r = calc.compute(100, 0.10, 2.00, 9.0, 80, 0.0, installed_cost_diff=4000, heat_pump_incentive=1500)
+        self.assertAlmostEqual(r["net_upfront_cost"], 2500.0, places=9)
+        self.assertAlmostEqual(r["payback_years"], 2500.0 / r["annual_diff"], places=9)
+        self.assertAlmostEqual(r["tco_hp_10"], 2500.0 + r["hp_total"], places=9)
+        self.assertAlmostEqual(r["tco_gas_10"], r["gas_total"], places=9)
+        self.assertAlmostEqual(r["tco_diff"], r["tco_gas_10"] - r["tco_hp_10"], places=9)
+        self.assertAlmostEqual(r["net_after_install"], r["tco_diff"], places=9)
+        # Gas furnace has zero upfront cost as the baseline
+        self.assertAlmostEqual(r["tco_gas_10"], r["gas_annual"] * 10, places=9)
+
+        # Incentives larger than the cost premium -> negative net upfront cost, immediate payback, lower TCO
+        r2 = calc.compute(100, 0.10, 2.00, 9.0, 80, 0.0, installed_cost_diff=1000, heat_pump_incentive=2500)
+        self.assertAlmostEqual(r2["net_upfront_cost"], -1500.0, places=9)
+        self.assertEqual(r2["payback_years"], 0.0)
+        self.assertAlmostEqual(r2["tco_hp_10"], -1500.0 + r2["hp_total"], places=9)
+
+        # When the heat pump costs more to run, there is no payback but 10-year TCO is still computed
+        r3 = calc.compute(100, 0.30, 1.00, 8.5, 95, 0.0, installed_cost_diff=4000, heat_pump_incentive=1000)
+        self.assertEqual(r3["cheaper"], "gas")
+        self.assertIsNone(r3["payback_years"])
+        self.assertAlmostEqual(r3["tco_hp_10"], 3000.0 + r3["hp_total"], places=9)
+        self.assertAlmostEqual(r3["tco_gas_10"], r3["gas_total"], places=9)
+        self.assertEqual(r3["tco_winner"], "gas")
+
+        # TCO winner flips with a large incentive
+        r4 = calc.compute(100, 0.10, 2.00, 9.0, 80, 0.0, installed_cost_diff=4000, heat_pump_incentive=0)
+        self.assertEqual(r4["tco_winner"], "gas" if r4["tco_diff"] < 0 else "heat_pump")
+
+    def test_compute_for_state_passes_incentive(self):
+        st = STATES["TX"]
+        r = calc.compute_for_state(st, {"installed_cost_diff": 5000, "heat_pump_incentive": 2000})
+        self.assertAlmostEqual(r["net_upfront_cost"], 3000.0, places=9)
+        self.assertAlmostEqual(r["tco_hp_10"], 3000.0 + r["hp_total"], places=9)
+        self.assertAlmostEqual(r["tco_gas_10"], r["gas_total"], places=9)
+
 
 class TestRealStateExtremes(unittest.TestCase):
     """Sanity checks with real EIA/NOAA data: do results behave physically?"""
+
+    def test_electricity_and_gas_use_the_same_annual_period(self):
+        src = DS["meta"]["sources"]
+        elec_p = str(src["electricity"]["period"])
+        gas_p = str(src["natural_gas"]["period"])
+        self.assertEqual(elec_p, gas_p, "electricity and gas must cover the same year")
+        self.assertRegex(elec_p, r"^\d{4}$", "prices should be calendar-year annual averages")
+        self.assertEqual(str(src["electricity"]["prev_period"]), str(int(elec_p) - 1))
+        self.assertEqual(str(src["natural_gas"]["prev_period"]), str(int(gas_p) - 1))
+        self.assertIn("annual", DS["meta"]["period_alignment"].lower())
+        for s in DS["states"]:
+            self.assertIsNotNone(s["elec_prev_cents_kwh"], s["postal"])
+            self.assertIsNotNone(s.get("gas_prev_usd_mcf"), s["postal"])
 
     def scenario(self, postal, **kw):
         st = STATES[postal]

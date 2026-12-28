@@ -1,2 +1,3 @@
 {"fetched_at": "2026-12-23T12:26:17Z", "fetch_method": "Public EIA HTML tables (no API key)", "electricity_period": "2026-10", "gas_period": "2025", "states": 51, "sha256_16": "ad6913521f246c8f"}
 {"fetched_at": "2026-12-23T12:31:55Z", "fetch_method": "Public EIA HTML tables (no API key)", "electricity_period": "2026-10", "gas_period": "2025", "states": 51, "sha256_16": "82e4725bdeca3282"}
+{"fetched_at": "2026-12-28T03:56:31Z", "fetch_method": "Public EIA HTML tables (no API key)", "electricity_period": "2025", "gas_period": "2025", "states": 51, "sha256_16": "9f51183261ef223e"}

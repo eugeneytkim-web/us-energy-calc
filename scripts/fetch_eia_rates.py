@@ -3,16 +3,20 @@
 Fetch state-level residential energy data for the Heat Pump vs Gas Furnace calculator.
 
 Data collected (United States, 50 states + District of Columbia):
-  1. Residential electricity price, cents per kWh
-       - EIA Electric Power Monthly, Table 5.6.A (latest month, by state)
-       - Live source: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a
-       - If EIA_API_KEY is set: EIA Open Data API v2 (electricity/retail-sales, sectorid=RES)
-  2. Residential natural gas price, dollars per thousand cubic feet (Mcf)
+  1. Residential electricity price, cents per kWh — CALENDAR-YEAR ANNUAL AVERAGE (latest full year: 2025)
+       - EIA Electric Power Annual, Table 2.10 "Average Price of Electricity to Ultimate Customers by End-Use
+         Sector, by State" (Residential column; final annual data, 2025 and 2024 columns)
+       - Live source: https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html
+       - If EIA_API_KEY is set: EIA Open Data API v2 (electricity/retail-sales, sectorid=RES, frequency=annual)
+  2. Residential natural gas price, dollars per thousand cubic feet (Mcf) — CALENDAR-YEAR ANNUAL AVERAGE (2025)
        - EIA Natural Gas Prices, "Average Residential Price" by state, annual
        - Live source: https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm
-       - If EIA_API_KEY is set: EIA Open Data API v2 (natural-gas/pri/sum, process=PRS)
+       - If EIA_API_KEY is set: EIA Open Data API v2 (natural-gas/pri/sum, process=PRS, frequency=annual)
        - Converted to $/therm: $/Mcf / 10.37   (EIA: 1 Mcf = 1.037 MMBtu = 10.37 therms at 1,037 Btu/cf;
          https://www.eia.gov/tools/faqs/faq.php?id=45)
+  Both prices use the SAME calendar year (annual averages) so the comparison is not distorted by
+  mixing a single month of electricity prices with a full year of natural gas prices. build_dataset()
+  refuses to save the dataset when the two periods differ.
   3. Heating Degree Days (HDD, base 65 °F), 1991-2020 climate normals
        - NOAA NCEI Climate at a Glance, statewide annual HDD (48 contiguous states), base-period average
        - For DC, AK, HI (not published in Climate at a Glance): NOAA NCEI 1991-2020 U.S. Climate Normals
@@ -77,7 +81,8 @@ GAS_CO2_KG_PER_MMBTU = 53.06  # EPA GHG Emission Factors Hub 2025, Table 1 (natu
 GAS_CO2_KG_PER_THERM = round(GAS_CO2_KG_PER_MMBTU / 10.0, 4)      # 5.306 kg/therm
 
 # Source documents
-URL_EPM_56A = "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a"
+URL_EPA_02_10 = "https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html"
+URL_EPA_HOME = "https://www.eia.gov/electricity/annual/"
 URL_NG_ANNUAL = "https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm"
 URL_NOAA_HDD = (
     "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/statewide/time-series/"
@@ -228,29 +233,20 @@ def http_get(url: str, *, accept_json: bool = False, retries: int = 3, timeout: 
 # --------------------------------------------------------------------------------------
 # HTML parsers
 # --------------------------------------------------------------------------------------
-class EpmTableParser(HTMLParser):
-    """Extract the rows of the EIA Electric Power Monthly Table 5.6.A HTML table."""
+class SimpleTableParser(HTMLParser):
+    """Collect every HTML table's rows as plain text cells (used for EIA annual tables)."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.in_table = False
-        self.depth = 0
-        self.rows: list[list[str]] = []
+        self.tables: list[list[list[str]]] = []
+        self._stack: list[list[list[str]]] = []
         self._row: list[str] | None = None
         self._cell: list[str] | None = None
 
     def handle_starttag(self, tag, attrs):
-        d = dict(attrs)
         if tag == "table":
-            if not self.in_table and "Procedure Report" in (d.get("summary") or ""):
-                self.in_table = True
-                self.depth = 1
-            elif self.in_table:
-                self.depth += 1
-            return
-        if not self.in_table:
-            return
-        if tag == "tr":
+            self._stack.append([])
+        elif tag == "tr" and self._stack:
             self._row = []
         elif tag in ("td", "th") and self._row is not None:
             self._cell = []
@@ -258,18 +254,14 @@ class EpmTableParser(HTMLParser):
             self._cell.append(" ")
 
     def handle_endtag(self, tag):
-        if not self.in_table:
-            return
-        if tag == "table":
-            self.depth -= 1
-            if self.depth == 0:
-                self.in_table = False
-        elif tag in ("td", "th") and self._cell is not None and self._row is not None:
+        if tag in ("td", "th") and self._cell is not None and self._row is not None:
             self._row.append(re.sub(r"\s+", " ", "".join(self._cell)).strip())
             self._cell = None
-        elif tag == "tr" and self._row is not None:
-            self.rows.append(self._row)
+        elif tag == "tr" and self._row is not None and self._stack:
+            self._stack[-1].append(self._row)
             self._row = None
+        elif tag == "table" and self._stack:
+            self.tables.append(self._stack.pop())
 
     def handle_data(self, data):
         if self._cell is not None:
@@ -338,47 +330,69 @@ class NgAnnualParser(HTMLParser):
 # Fetchers: public HTML tables (no API key)
 # --------------------------------------------------------------------------------------
 def fetch_electricity_public(raw_dir: Path) -> dict:
-    html = http_get(URL_EPM_56A).decode("utf-8", "ignore")
-    (raw_dir / "epmt_5_6_a.html").write_text(html, encoding="utf-8")
+    """Residential electricity price by state, calendar-year annual average.
 
-    p = EpmTableParser()
+    Source: EIA Electric Power Annual, Table 2.10 (final data, latest year and prior year columns).
+    """
+    html = http_get(URL_EPA_02_10).decode("utf-8", "ignore")
+    (raw_dir / "epa_02_10.html").write_text(html, encoding="utf-8")
+
+    m_year = re.search(r"With Data for (\d{4})", html)
+    if not m_year:
+        raise ValueError("Could not determine the data year from EIA Electric Power Annual Table 2.10")
+    period = m_year.group(1)
+    prev_period = str(int(period) - 1)
+
+    p = SimpleTableParser()
     p.feed(html)
-    rows = [r for r in p.rows if r]
+    # The state table is the one containing an "Alabama" row and the Residential header.
+    state_tables = [t for t in p.tables if any(r and r[0] == "Alabama" for r in t)]
+    if not state_tables:
+        raise ValueError("Could not find the state table in EIA Electric Power Annual Table 2.10")
+    rows = state_tables[0]
 
-    period = prev_period = None
-    for r in rows:
-        if len(r) >= 3 and re.match(r"^[A-Z][a-z]+ \d{4}$", r[1] or "") and re.match(r"^[A-Z][a-z]+ \d{4}$", r[2] or ""):
-            m1 = re.match(r"^([A-Z][a-z]+) (\d{4})$", r[1])
-            m2 = re.match(r"^([A-Z][a-z]+) (\d{4})$", r[2])
-            period = f"{m1.group(2)}-{MONTHS[m1.group(1)]:02d}"
-            prev_period = f"{m2.group(2)}-{MONTHS[m2.group(1)]:02d}"
-            break
-    if not period:
-        raise ValueError("Could not determine the reference month from EPM Table 5.6.A")
+    header_text = " ".join(" ".join(r) for r in rows[:6])
+    if "Residential" not in header_text or f"Year {period}" not in header_text:
+        raise ValueError("Unexpected Table 2.10 layout: Residential / Year columns not found")
+
+    def to_float(cell: str):
+        return float(cell) if cell not in ("--", "NA", "W", "", "(s)", "NM") else None
 
     by_name: dict[str, dict] = {}
+    valid_names = {s[1] for s in STATES} | {"U.S. Total"}
     for r in rows:
-        if len(r) < 11:
+        if len(r) < 2:
             continue
         name = r[0]
-        if name not in ("U.S. Total",) and name not in {s[1] for s in STATES}:
-            continue  # census division rows etc.
+        if name not in valid_names:
+            continue  # census division rows, headers
         try:
-            cur = float(r[1]) if r[1] not in ("--", "NA", "W", "") else None
-            prev = float(r[2]) if r[2] not in ("--", "NA", "W", "") else None
-        except ValueError:
+            cur = to_float(r[1])   # Residential, Year {period}
+            prev = to_float(r[2])  # Residential, Year {prev_period}
+        except (ValueError, IndexError):
             continue
         by_name[name] = {"elec_cents_kwh": cur, "elec_prev_cents_kwh": prev}
 
-    m = re.search(r'Release Date:\s*</span>\s*<span class="date">\s*([^<]+?)\s*</span>', html)
-    release = m.group(1).strip() if m else None
+    missing = [s[1] for s in STATES if s[1] not in by_name or by_name[s[1]]["elec_cents_kwh"] is None]
+    if missing:
+        raise ValueError(f"Table 2.10 is missing residential electricity prices for: {', '.join(missing)}")
+    if "U.S. Total" not in by_name or by_name["U.S. Total"]["elec_cents_kwh"] is None:
+        raise ValueError("Table 2.10 is missing the U.S. Total row")
+
+    m_rel = re.search(
+        r'Release Date:\s*</span>\s*<span class="date">\s*([A-Z][a-z]+ \d{1,2}, \d{4})',
+        html,
+    )
+    if not m_rel:
+        m_rel = re.search(r"Release Date:\s*([A-Z][a-z]+ \d{1,2}, \d{4})", re.sub(r"<[^>]+>", " ", html))
+    release = re.sub(r"\s+", " ", m_rel.group(1)).strip() if m_rel else None
 
     return {
         "period": period,
         "prev_period": prev_period,
         "release_date": release,
         "rows": by_name,
-        "method": "EIA Electric Power Monthly Table 5.6.A (public HTML table)",
+        "method": "EIA Electric Power Annual Table 2.10 (public HTML table, annual final data)",
     }
 
 
@@ -393,6 +407,7 @@ def fetch_gas_public(raw_dir: Path) -> dict:
         raise ValueError("Could not read year columns from EIA natural gas annual table")
     latest_year = max(years)
 
+    prev_year = str(int(latest_year) - 1)
     by_name: dict[str, dict] = {}
     for row in p.rows:
         name = row["name"]
@@ -406,14 +421,23 @@ def fetch_gas_public(raw_dir: Path) -> dict:
             v = float(raw)
         except (TypeError, ValueError):
             continue
+        try:
+            prev_v = float(shown.get(prev_year)) if shown.get(prev_year) not in (None, "NA", "W", "--", "") else None
+        except (TypeError, ValueError):
+            prev_v = None
         key = "U.S. Total" if name.startswith("U.S.") else name
-        by_name[key] = {"gas_usd_mcf": v}
+        by_name[key] = {"gas_usd_mcf": v, "gas_prev_usd_mcf": prev_v}
+
+    missing = [s[1] for s in STATES if s[1] not in by_name]
+    if missing:
+        raise ValueError(f"Natural gas annual table is missing: {', '.join(missing)}")
 
     m = re.search(r"Release Date:\s*([0-9/]+)", html)
     release = m.group(1).strip() if m else None
 
     return {
         "period": latest_year,
+        "prev_period": prev_year,
         "release_date": release,
         "rows": by_name,
         "method": "EIA Natural Gas Prices - Average Residential Price by State, Annual (public HTML table)",
@@ -430,11 +454,11 @@ def _api_json(url: str, params: dict) -> dict:
 
 
 def fetch_electricity_api(api_key: str) -> dict:
-    """Electricity retail price (residential), monthly, per state, via EIA API v2."""
+    """Electricity retail price (residential), calendar-year annual average, per state, via EIA API v2."""
     url = "https://api.eia.gov/v2/electricity/retail-sales/data/"
     params = {
         "api_key": api_key,
-        "frequency": "monthly",
+        "frequency": "annual",
         "data[0]": "price",
         "facets[sectorid][]": "RES",
         "sort[0][column]": "period",
@@ -461,11 +485,7 @@ def fetch_electricity_api(api_key: str) -> dict:
 
     periods = sorted({p for p, _ in latest.values()})
     period = periods[-1] if periods else None
-    if period:
-        y, mth = period.split("-")
-        prev_period = f"{int(y) - 1}-{mth}"
-    else:
-        prev_period = None
+    prev_period = str(int(period) - 1) if period else None
 
     by_name: dict[str, dict] = {}
     for postal, name, *_ in STATES:
@@ -484,7 +504,7 @@ def fetch_electricity_api(api_key: str) -> dict:
         "prev_period": prev_period,
         "release_date": None,
         "rows": by_name,
-        "method": "EIA Open Data API v2 - electricity/retail-sales (sectorid=RES, data=price, monthly)",
+        "method": "EIA Open Data API v2 - electricity/retail-sales (sectorid=RES, data=price, annual)",
     }
 
 
@@ -519,17 +539,20 @@ def fetch_gas_api(api_key: str) -> dict:
         area = "S" + postal
         if area in series:
             per = max(series[area])
-            by_name[name] = {"gas_usd_mcf": series[area][per]}
+            prev = series[area].get(str(int(per) - 1))
+            by_name[name] = {"gas_usd_mcf": series[area][per], "gas_prev_usd_mcf": prev}
     period = None
     if "NUS" in series:
         period = max(series["NUS"])
-        by_name["U.S. Total"] = {"gas_usd_mcf": series["NUS"][period]}
+        by_name["U.S. Total"] = {"gas_usd_mcf": series["NUS"][period],
+                                "gas_prev_usd_mcf": series["NUS"].get(str(int(period) - 1))}
     if not period:
         years = [max(v) for v in series.values() if v]
         period = max(years) if years else None
 
     return {
         "period": period,
+        "prev_period": str(int(period) - 1) if period else None,
         "release_date": None,
         "rows": by_name,
         "method": "EIA Open Data API v2 - natural-gas/pri/sum (process=PRS, annual)",
@@ -604,6 +627,13 @@ def fetch_hdd(raw_dir: Path) -> dict[str, dict]:
 # --------------------------------------------------------------------------------------
 def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool) -> dict:
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    elec_period = str(elec["period"])
+    gas_period = str(gas["period"])
+    if elec_period != gas_period:
+        raise ValueError(
+            f"Period mismatch: electricity is '{elec_period}' but natural gas is '{gas_period}'. "
+            "Both prices must cover the same calendar year (annual averages); refusing to save mismatched data."
+        )
     states = []
     for postal, name, slug, region, division, _code in STATES:
         e = elec["rows"].get(name)
@@ -625,6 +655,7 @@ def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool
             "elec_prev_cents_kwh": e.get("elec_prev_cents_kwh"),
             "gas_usd_mcf": mcf,
             "gas_usd_therm": round(mcf / THERMS_PER_MCF, 4),
+            "gas_prev_usd_mcf": g.get("gas_prev_usd_mcf"),
             "hdd": hdd[postal]["hdd"],
             "hdd_source": hdd[postal]["hdd_source"],
             "hdd_station": hdd[postal]["hdd_station"],
@@ -643,6 +674,8 @@ def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool
             raise ValueError(f"HDD out of range: {s['name']} {s['hdd']}")
         if s["elec_prev_cents_kwh"] is not None and not (3 <= s["elec_prev_cents_kwh"] <= 90):
             raise ValueError(f"previous-year electricity price out of range: {s['name']}")
+        if s["gas_prev_usd_mcf"] is not None and not (3 <= s["gas_prev_usd_mcf"] <= 90):
+            raise ValueError(f"previous-year gas price out of range: {s['name']}")
 
     us_e = elec["rows"].get("U.S. Total", {})
     us_g = gas["rows"].get("U.S. Total", {})
@@ -652,6 +685,7 @@ def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool
         "elec_prev_cents_kwh": us_e.get("elec_prev_cents_kwh"),
         "gas_usd_mcf": us_mcf,
         "gas_usd_therm": round(us_mcf / THERMS_PER_MCF, 4) if us_mcf else None,
+        "gas_prev_usd_mcf": us_g.get("gas_prev_usd_mcf"),
     }
     # Weighted HDD average is not meaningful; use a simple mean as a reference only.
     us_summary["hdd_mean"] = round(sum(s["hdd"] for s in states) / len(states))
@@ -661,9 +695,11 @@ def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool
             "title": "U.S. state residential electricity price, natural gas price and heating degree days",
             "fetched_at": fetched_at,
             "fetch_method": "EIA Open Data API v2 (EIA_API_KEY)" if api_used else "Public EIA HTML tables (no API key)",
+            "period_alignment": f"Both electricity and natural gas are calendar-year {elec_period} annual state "
+                                "residential averages from the U.S. EIA (final annual data).",
             "units": {
-                "electricity": "cents per kWh (residential sector)",
-                "gas_mcf": "dollars per thousand cubic feet (residential sector, nominal)",
+                "electricity": "cents per kWh (residential sector, annual average)",
+                "gas_mcf": "dollars per thousand cubic feet (residential sector, annual average, nominal)",
                 "gas_therm": "dollars per therm = $/Mcf / 10.37",
                 "hdd": "heating degree days (base 65 F), annual",
             },
@@ -679,23 +715,25 @@ def build_dataset(elec: dict, gas: dict, hdd: dict[str, dict], *, api_used: bool
             },
             "sources": {
                 "electricity": {
-                    "name": "U.S. Energy Information Administration (EIA) - Electric Power Monthly, Table 5.6.A",
+                    "name": "U.S. Energy Information Administration (EIA) - Electric Power Annual, Table 2.10",
                     "description": "Average Price of Electricity to Ultimate Customers by End-Use Sector, by State "
-                                   "(Residential column, cents per kWh)",
-                    "url": URL_EPM_56A,
-                    "period": elec["period"],
+                                   "(Residential column, cents per kWh, calendar-year annual average; final data)",
+                    "url": URL_EPA_02_10,
+                    "period": elec_period,
                     "prev_period": elec.get("prev_period"),
                     "release_date": elec.get("release_date"),
                     "method": elec["method"],
-                    "note": "Preliminary monthly data; EIA may revise figures in later releases.",
+                    "note": "Final annual data (Form EIA-861). Calendar-year state average for the residential sector.",
                 },
                 "natural_gas": {
                     "name": "U.S. Energy Information Administration (EIA) - Natural Gas Prices, "
                             "Average Residential Price by State (annual)",
                     "description": "Average price of natural gas sold to residential consumers, dollars per thousand "
-                                   "cubic feet; converted to $/therm at 1,037 Btu/cf (1 Mcf = 10.37 therms)",
+                                   "cubic feet (calendar-year annual average); converted to $/therm at 1,037 Btu/cf "
+                                   "(1 Mcf = 10.37 therms)",
                     "url": URL_NG_ANNUAL,
-                    "period": gas["period"],
+                    "period": gas_period,
+                    "prev_period": gas.get("prev_period"),
                     "release_date": gas.get("release_date"),
                     "method": gas["method"],
                     "conversion_source": "https://www.eia.gov/tools/faqs/faq.php?id=45",
@@ -775,7 +813,7 @@ def main() -> int:
     api_key = os.environ.get("EIA_API_KEY", "").strip()
     api_used = bool(api_key) and not args.force_public
 
-    print(f"[1/3] Fetching residential electricity prices ... ({'EIA API v2' if api_used else 'public HTML'})")
+    print(f"\n[1/3] Fetching residential electricity prices ... ({'EIA API v2' if api_used else 'public HTML'})")
     elec = None
     if api_used:
         try:
@@ -798,7 +836,18 @@ def main() -> int:
             print(f"WARN: EIA API natural gas fetch failed ({exc}); falling back to public HTML", file=sys.stderr)
     if gas is None:
         gas = fetch_gas_public(RAW_DIR)
-    print(f"      period={gas['period']} rows={len(gas['rows'])} release={gas.get('release_date')}")
+        api_used = False
+    print(f"      period={gas['period']} prev={gas.get('prev_period')} rows={len(gas['rows'])} "
+          f"release={gas.get('release_date')}")
+
+    # Both prices must be the same calendar year (annual averages). If one source returned a
+    # different year (for example a newer API release), fall back to the public tables for both.
+    if str(elec["period"]) != str(gas["period"]):
+        print(f"WARN: period mismatch (electricity {elec['period']} vs gas {gas['period']}); "
+              "re-fetching both from the public EIA tables for a matched period", file=sys.stderr)
+        elec = fetch_electricity_public(RAW_DIR)
+        gas = fetch_gas_public(RAW_DIR)
+        api_used = False
 
     print("[3/3] Fetching Heating Degree Days (NOAA NCEI) ...")
     if args.skip_hdd and out_path.exists():

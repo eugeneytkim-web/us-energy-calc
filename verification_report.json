@@ -1,6 +1,51 @@
 {
-  "base_url": "http://127.0.0.1:34477",
+  "base_url": "http://127.0.0.1:39935",
   "checks": [
+    {
+      "name": "static: site generated 57 pages (+1 Search Console verification file)",
+      "ok": true,
+      "detail": "pages=57, verification=1"
+    },
+    {
+      "name": "static: Search Console verification file preserved",
+      "ok": true,
+      "detail": "google580ceab50d1d7b87.html"
+    },
+    {
+      "name": "static: all 57 pages have unique titles, descriptions, canonical + og:url",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "static: JSON-LD blocks parse and carry valid single-prefix URLs",
+      "ok": true,
+      "detail": "json-ld blocks=160, breadcrumb items=161"
+    },
+    {
+      "name": "static: no canonical URL contains a duplicated https prefix",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "static: all 51 state titles/descriptions use the actual data year",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "static: sitemap.xml lists exactly the canonical URLs of all 56 indexable pages",
+      "ok": true,
+      "detail": "locs=56 "
+    },
+    {
+      "name": "static: about.html has independence, data, contact sections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "static: privacy.html states no cookies / no analytics / no data collection",
+      "ok": true,
+      "detail": ""
+    },
     {
       "name": "home calculator initialised",
       "ok": true,
@@ -17,14 +62,29 @@
       "detail": "Heat Pump vs. Gas Furnace: What Will It Cost to Heat Your Home?"
     },
     {
+      "name": "home title carries the data year",
+      "ok": true,
+      "detail": "Heat Pump vs. Gas Furnace Calculator — Heating Cost by State (2025 Data)"
+    },
+    {
+      "name": "home source strip shows matched annual period + next update",
+      "ok": true,
+      "detail": "Electricity EIA 2025 annual | Gas EIA 2025 annual | Climate NOAA HDD 1991-2020 | Last checked December 28, 2026 | Next update January 1, 2027"
+    },
+    {
+      "name": "home data status bar shows last checked + next automatic update",
+      "ok": true,
+      "detail": "Price data: EIA 2025 annual state averages for both electricity and natural gas (electricity released October 21, 2026; natural gas released November 30, 2026) | Climate: NOAA NCEI 1991-2020 heating degree days | Last checked: December 28, "
+    },
+    {
       "name": "home verdict rendered",
       "ok": true,
-      "detail": "Gas furnace: about $249 less per year"
+      "detail": "Gas furnace: about $133 less per year"
     },
     {
       "name": "home results populated",
       "ok": true,
-      "detail": "$1,530 vs $1,281"
+      "detail": "$1,414 vs $1,281"
     },
     {
       "name": "home desktop: no horizontal overflow",
@@ -32,24 +92,44 @@
       "detail": "overflow=0px"
     },
     {
-      "name": "JS/Python cross-check: default-US",
+      "name": "JS/Python cross-check: default-US+incentive",
       "ok": true,
-      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas, tco=gas"
     },
     {
       "name": "JS/Python cross-check: cold-climate",
       "ok": true,
-      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas, tco=gas"
     },
     {
       "name": "JS/Python cross-check: expensive-elec",
       "ok": true,
-      "detail": "max_rel_diff=0.00e+00, cheaper=gas"
+      "detail": "max_rel_diff=0.00e+00, cheaper=gas, tco=None"
+    },
+    {
+      "name": "JS/Python cross-check: incentive-exceeds-cost",
+      "ok": true,
+      "detail": "max_rel_diff=0.00e+00, cheaper=heat_pump, tco=heat_pump"
+    },
+    {
+      "name": "JS/Python cross-check: winter bill load (example)",
+      "ok": true,
+      "detail": "js=48.000000 py=48.000000"
+    },
+    {
+      "name": "JS/Python cross-check: winter bill load (cold-home)",
+      "ok": true,
+      "detail": "js=84.484675 py=84.484675"
+    },
+    {
+      "name": "JS/Python cross-check: winter bill load (tiny)",
+      "ok": true,
+      "detail": "js=0.000000 py=0.000000"
     },
     {
       "name": "Maine page: state preset applied",
       "ok": true,
-      "detail": "state=ME elec=0.3044 gas=1.8621 hdd=7758"
+      "detail": "state=ME elec=0.2769 gas=1.8621 hdd=7758"
     },
     {
       "name": "Maine page: HDD preset from NOAA",
@@ -59,12 +139,17 @@
     {
       "name": "Maine page: results match Python engine",
       "ok": true,
-      "detail": "$3,734 vs $2,427 (python 3734.00 / 2426.96)"
+      "detail": "$3,397 vs $2,427 (python 3396.67 / 2426.96)"
     },
     {
       "name": "Maine page: verdict says gas cheaper",
       "ok": true,
-      "detail": "Gas furnace: about $1,307 less per year"
+      "detail": "Gas furnace: about $970 less per year"
+    },
+    {
+      "name": "Maine page: title uses actual data year",
+      "ok": true,
+      "detail": "Heat Pump vs. Gas Furnace Cost in Maine (2025 Annual Rates)"
     },
     {
       "name": "Maine page: no JS errors",
@@ -77,14 +162,24 @@
       "detail": "overflow=0px"
     },
     {
+      "name": "TCO card is visible by default (no need to open Advanced)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "default TCO card (no upfront cost entered) prompts for upfront cost",
+      "ok": true,
+      "detail": "$33,967 (operating only)"
+    },
+    {
       "name": "State switch to TX updates rates & HDD",
       "ok": true,
-      "detail": "elec=0.1617, hdd=1818"
+      "detail": "elec=0.1540, hdd=1818"
     },
     {
       "name": "TX results match Python",
       "ok": true,
-      "detail": "$465 vs $577"
+      "detail": "$443 vs $577"
     },
     {
       "name": "HP preset 9.5 sets HSPF2",
@@ -112,19 +207,109 @@
       "detail": "80.0 MMBtu / yr (entered directly)"
     },
     {
-      "name": "Payback card appears with installed cost",
+      "name": "Winter bill mode shows bill fields",
       "ok": true,
-      "detail": "15.5 years"
+      "detail": ""
+    },
+    {
+      "name": "Winter bill mode computes the documented load formula",
+      "ok": true,
+      "detail": "45.3 MMBtu / yr (estimated from winter gas bill) (python 45.2596 MMBtu)"
+    },
+    {
+      "name": "Winter bill mode results match Python",
+      "ok": true,
+      "detail": "$683 vs $900"
+    },
+    {
+      "name": "Winter bill assumption line explains the formula",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TCO: net upfront cost = premium − incentive",
+      "ok": true,
+      "detail": "$6,000 / − $2,500 / $3,500"
+    },
+    {
+      "name": "TCO: 10-year TCO values match Python (net upfront + 10 yrs operating)",
+      "ok": true,
+      "detail": "$10,333 vs $9,000 (python 10333.32 / 9000.00)"
+    },
+    {
+      "name": "TCO: simple payback matches Python",
+      "ok": true,
+      "detail": "16.2 years vs 16.154"
+    },
+    {
+      "name": "Cooling value reference box present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Next steps block present with official incentive links",
+      "ok": true,
+      "detail": "Next steps | Copy summary & share link |  | Copies a plain-text summary of these results plus a link that reopens the calculator with your inputs. |  | Check incentives and tax credits (official sources): DSIRE — state, "
+    },
+    {
+      "name": "Official incentive links open in new tab with noopener",
+      "ok": true,
+      "detail": "[{\"href\": \"https://www.dsireusa.org/\", \"target\": \"_blank\", \"rel\": \"noopener noreferrer\"}, {\"href\": \"https://www.energystar.gov/about/federal_tax_credits\", \"target\": \"_blank\", \"rel\": \"noopener noreferrer\"}, {\"href\": \"https://www.energystar.gov/\", \"target\": \"_blank\", \"rel\": \"noopener noreferrer\"}]"
+    },
+    {
+      "name": "Copy summary button reports success",
+      "ok": true,
+      "detail": "Copied summary & link to clipboard."
+    },
+    {
+      "name": "Share URL encodes current inputs",
+      "ok": true,
+      "detail": "http://127.0.0.1:39935/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
+    },
+    {
+      "name": "Summary text contains results, link and data note",
+      "ok": true,
+      "detail": "Heat pump vs. gas furnace — estimated heating cost | State: Texas | Electricity $0.1540/kWh, gas $1.8891/therm (EIA 2025 annual state averages) | Annual heating load: 45.3 MMBtu (estimated from winter gas bill) | Heat pump (HSPF2 10.2): $68"
+    },
+    {
+      "name": "Clipboard contains the summary + link",
+      "ok": true,
+      "detail": "Heat pump vs. gas furnace — estimated heating cost | State: Texas | Electricity $0.1540/kWh, gas $1.8891/therm (EIA 2025 a"
+    },
+    {
+      "name": "Share link reopens the calculator with the same inputs",
+      "ok": true,
+      "detail": "state=TX elec=0.154 bill=150 install=6000 incentive=2500 hspf2=10.2"
+    },
+    {
+      "name": "Share link reproduces the same results",
+      "ok": true,
+      "detail": "$683 / tco $10,333"
+    },
+    {
+      "name": "Share link produces no JS errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Ohio page: preset & results match Python",
+      "ok": true,
+      "detail": "$1,520 vs $1,284 · Gas furnace: about $236 less per year"
+    },
+    {
+      "name": "Ohio page: no JS errors",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "Texas page: preset & results",
       "ok": true,
-      "detail": "$465 vs $577 · Heat pump: about $112 less per year"
+      "detail": "$443 vs $577 · Heat pump: about $134 less per year"
     },
     {
       "name": "Texas page: verdict says heat pump cheaper",
       "ok": true,
-      "detail": "Heat pump: about $112 less per year"
+      "detail": "Heat pump: about $134 less per year"
     },
     {
       "name": "Texas page: no JS errors",
@@ -142,12 +327,42 @@
       "detail": ""
     },
     {
+      "name": "Methodology explains matched annual period + winter bill formula + TCO/payback",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "States index lists 51 states",
       "ok": true,
       "detail": "51"
     },
     {
-      "name": "Internal links resolve (sampled pages)",
+      "name": "About page returns 200 and renders",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "About page has no JS errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Privacy page returns 200 and renders",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "Privacy page has no JS errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Footer links on home point to About and Privacy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Internal links resolve (sampled pages incl. about/privacy)",
       "ok": true,
       "detail": ""
     },
@@ -179,7 +394,17 @@
     {
       "name": "home mobile: calculator stacks vertically",
       "ok": true,
-      "detail": "{\"formBottom\": 1839.046875, \"resultsTop\": 1861.046875, \"formLeft\": 14, \"resultsLeft\": 14, \"vw\": 390}"
+      "detail": "{\"formBottom\": 2520.9375, \"resultsTop\": 2542.9375, \"formLeft\": 14, \"resultsLeft\": 14, \"segRight\": 361, \"formRight\": 376}"
+    },
+    {
+      "name": "home mobile: 3-way load selector fits inside the form",
+      "ok": true,
+      "detail": "segRight=361.0 formRight=376.0"
+    },
+    {
+      "name": "home mobile: winter bill mode has no overflow",
+      "ok": true,
+      "detail": "overflow=0px, load=39.2 MMBtu / yr (estimated from winter gas bill)"
     },
     {
       "name": "Maine mobile: no horizontal overflow",
@@ -206,6 +431,7 @@
   "screenshots": [
     "/workspace/downloads/us-energy-calc-preview-home-desktop.png",
     "/workspace/downloads/us-energy-calc-preview-maine-desktop.png",
+    "/workspace/downloads/us-energy-calc-preview-ohio-desktop.png",
     "/workspace/downloads/us-energy-calc-preview-texas-desktop.png",
     "/workspace/downloads/us-energy-calc-preview-home-mobile.png",
     "/workspace/downloads/us-energy-calc-preview-home-mobile-results.png",
@@ -213,37 +439,72 @@
   ],
   "cross_check": [
     {
-      "scenario": "default-US",
+      "scenario": "default-US+incentive",
       "max_rel_diff": 0.0,
       "cheaper_js": "gas",
-      "cheaper_py": "gas"
+      "cheaper_py": "gas",
+      "tco_winner": "gas",
+      "payback_js": null
     },
     {
       "scenario": "cold-climate",
       "max_rel_diff": 0.0,
       "cheaper_js": "gas",
-      "cheaper_py": "gas"
+      "cheaper_py": "gas",
+      "tco_winner": "gas",
+      "payback_js": null
     },
     {
       "scenario": "expensive-elec",
       "max_rel_diff": 0.0,
       "cheaper_js": "gas",
-      "cheaper_py": "gas"
+      "cheaper_py": "gas",
+      "tco_winner": null,
+      "payback_js": null
+    },
+    {
+      "scenario": "incentive-exceeds-cost",
+      "max_rel_diff": 0.0,
+      "cheaper_js": "heat_pump",
+      "cheaper_py": "heat_pump",
+      "tco_winner": "heat_pump",
+      "payback_js": 0
     }
   ],
   "interactions": [
     {
       "action": "state -> TX",
-      "elec": "0.1617",
+      "elec": "0.1540",
       "hdd": "1818",
-      "verdict": "Heat pump: about $112 less per year"
+      "verdict": "Heat pump: about $134 less per year"
     },
     {
-      "action": "advanced",
-      "payback": "15.5 years",
-      "net": "−$1,774 over 10 years"
+      "action": "bill mode",
+      "load_text": "45.3 MMBtu / yr (estimated from winter gas bill)",
+      "hp": "$683",
+      "gas": "$900"
+    },
+    {
+      "action": "TCO + incentives",
+      "net": "$3,500",
+      "tco_hp": "$10,333",
+      "tco_gas": "$9,000",
+      "tco_diff": "Gas furnace lower by $1,333 over 10 years",
+      "payback": "16.2 years"
+    },
+    {
+      "action": "copy summary",
+      "status": "Copied summary & link to clipboard.",
+      "share_url": "http://127.0.0.1:39935/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
     }
   ],
+  "static": {
+    "pages": 57,
+    "html_files": 58,
+    "json_ld_blocks": 160,
+    "breadcrumb_items": 161,
+    "sitemap_locs": 56
+  },
   "failures": [],
   "passed": true
 }

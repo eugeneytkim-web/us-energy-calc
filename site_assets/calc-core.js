@@ -40,6 +40,17 @@
     return loadMmbtu * 1000000 / (afuePct / 100) / CONST.BTU_PER_THERM;
   }
 
+  // Annual heating load (MMBtu) estimated from an average monthly winter gas bill.
+  //   annual heating gas spend = monthlyBill x months
+  //   gas input (therms)       = spend / gasPerTherm
+  //   delivered heat (MMBtu)   = therms x (afuePct/100) x 0.1 MMBtu per therm
+  function loadFromWinterBill(monthlyBill, months, gasPerTherm, afuePct) {
+    if (!(monthlyBill > 0) || !(months > 0) || !(gasPerTherm > 0) || !(afuePct > 0)) return 0;
+    var spend = monthlyBill * months;
+    var therms = spend / gasPerTherm;
+    return therms * (afuePct / 100) * (CONST.BTU_PER_THERM / 1000000);
+  }
+
   function compute(inputs) {
     var loadMmbtu = Math.max(0, Number(inputs.loadMmbtu) || 0);
     var elec = Number(inputs.elecPerKwh) || 0;
@@ -50,6 +61,9 @@
     var years = Number(inputs.years) || 10;
     var installDiff = inputs.installedCostDiff === null || inputs.installedCostDiff === undefined ||
       inputs.installedCostDiff === "" ? null : Number(inputs.installedCostDiff);
+    var incentiveRaw = inputs.heatPumpIncentive;
+    var incentive = (incentiveRaw === null || incentiveRaw === undefined || incentiveRaw === "") ? 0 :
+      Math.max(0, Number(incentiveRaw) || 0);
 
     var kwh = hpElectricityKwh(loadMmbtu, hspf2, aux);
     var therms = gasTherms(loadMmbtu, afue);
@@ -72,9 +86,19 @@
 
     var payback = null;
     var netAfterInstall = null;
-    if (installDiff !== null && installDiff > 0 && diff > 0) {
-      payback = installDiff / diff;
-      netAfterInstall = diff * years - installDiff;
+    var netUpfront = null;
+    var tcoHp = null, tcoGas = null, tcoDiff = null, tcoWinner = null;
+    if (installDiff !== null && isFinite(installDiff) && installDiff >= 0) {
+      netUpfront = installDiff - incentive;
+      if (diff > 0) {
+        payback = Math.max(0, netUpfront) / diff;
+      }
+      netAfterInstall = diff * years - netUpfront;
+      tcoHp = netUpfront + hpAnnual * years;
+      tcoGas = gasAnnual * years;
+      tcoDiff = tcoGas - tcoHp; // positive -> heat pump has lower 10-year TCO
+      var tcoScale = Math.max(Math.abs(tcoHp), Math.abs(tcoGas), 1e-9);
+      tcoWinner = Math.abs(tcoDiff) / tcoScale < 0.005 ? "tie" : (tcoDiff > 0 ? "heat_pump" : "gas");
     }
 
     return {
@@ -100,6 +124,12 @@
       copSeasonal: hspf2 / 3.412,
       paybackYears: payback,
       netAfterInstall: netAfterInstall,
+      heatPumpIncentive: incentive,
+      netUpfrontCost: netUpfront,
+      tcoHp10: tcoHp,
+      tcoGas10: tcoGas,
+      tcoDiff: tcoDiff,
+      tcoWinner: tcoWinner,
       years: years
     };
   }
@@ -110,6 +140,7 @@
     heatingLoadMmbtu: heatingLoadMmbtu,
     hpElectricityKwh: hpElectricityKwh,
     gasTherms: gasTherms,
+    loadFromWinterBill: loadFromWinterBill,
     compute: compute
   };
 
