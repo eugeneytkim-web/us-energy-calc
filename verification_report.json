@@ -1,5 +1,5 @@
 {
-  "base_url": "http://127.0.0.1:39935",
+  "base_url": "http://127.0.0.1:45469",
   "checks": [
     {
       "name": "static: site generated 57 pages (+1 Search Console verification file)",
@@ -202,6 +202,21 @@
       "detail": ""
     },
     {
+      "name": "Direct load empty: empty-state prompt shown, result cards hidden",
+      "ok": true,
+      "detail": "empty=True body=False"
+    },
+    {
+      "name": "Direct load empty: no $0 / 0 kg values exposed",
+      "ok": true,
+      "detail": "Estimated annual heating cost\n\nFuel cost only, at the prices entered on the left.\n\nEnter your annual heating load above to calculate your home's heating cost.\n\n"
+    },
+    {
+      "name": "Direct load restores results once a valid value is entered",
+      "ok": true,
+      "detail": "$1,208"
+    },
+    {
       "name": "Direct load applied",
       "ok": true,
       "detail": "80.0 MMBtu / yr (entered directly)"
@@ -210,6 +225,31 @@
       "name": "Winter bill mode shows bill fields",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "Winter bill empty: prompt shown and result cards hidden",
+      "ok": true,
+      "detail": "empty=True body=False prompt=\"Enter your average monthly winter gas bill above to calculate your home's heating cost.\""
+    },
+    {
+      "name": "Winter bill empty: visible results expose no $0, 0 kg or 0 MMBtu values",
+      "ok": true,
+      "detail": "Estimated annual heating cost |  | Fuel cost only, at the prices entered on the left. |  | Enter your average monthly winter gas bill above to calculate your home's heating cost. |  | Use the heating "
+    },
+    {
+      "name": "Winter bill empty: copy summary is disabled and refuses to build a $0 summary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Winter bill set to 0: prompt stays and results stay hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Winter bill valid amount: results restored immediately",
+      "ok": true,
+      "detail": "$683"
     },
     {
       "name": "Winter bill mode computes the documented load formula",
@@ -264,7 +304,7 @@
     {
       "name": "Share URL encodes current inputs",
       "ok": true,
-      "detail": "http://127.0.0.1:39935/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
+      "detail": "http://127.0.0.1:45469/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
     },
     {
       "name": "Summary text contains results, link and data note",
@@ -495,7 +535,7 @@
     {
       "action": "copy summary",
       "status": "Copied summary & link to clipboard.",
-      "share_url": "http://127.0.0.1:39935/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
+      "share_url": "http://127.0.0.1:45469/states/maine.html?state=TX&elec=0.154&gas=1.8891&mode=bill&bill=150&months=6&hspf2=10.2&afue=95&aux=0&install=6000&incentive=2500"
     }
   ],
   "static": {

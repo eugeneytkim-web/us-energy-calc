@@ -402,7 +402,21 @@ def main() -> int:
             page.locator('label:has(input[name="loadmode"][value="direct"])').click()
             ok("Direct load mode shows direct field", page.is_visible("#load-direct") and not page.is_visible("#sqft")
                and not page.is_visible("#winter-bill"))
+            page.fill("#load-direct", "")
+            ok("Direct load empty: empty-state prompt shown, result cards hidden",
+               page.is_visible("#results-empty")
+               and "Enter your annual heating load above" in page.inner_text("#results-empty-title")
+               and not page.is_visible("#results-body") and not page.is_visible("#res-hp-annual")
+               and not page.is_visible("#copy-summary-btn"),
+               f"empty={page.is_visible('#results-empty')} body={page.is_visible('#results-body')}")
+            direct_empty_text = page.evaluate("document.getElementById('results').innerText")
+            ok("Direct load empty: no $0 / 0 kg values exposed",
+               "$0" not in direct_empty_text and "0 kg" not in direct_empty_text, direct_empty_text[:160])
             page.fill("#load-direct", "80")
+            ok("Direct load restores results once a valid value is entered",
+               not page.is_visible("#results-empty") and page.is_visible("#results-body")
+               and page.inner_text("#res-hp-annual").startswith("$"),
+               page.inner_text("#res-hp-annual"))
             direct_load = page.inner_text("#load-display")
             ok("Direct load applied", direct_load.startswith("80.0 MMBtu"), direct_load)
 
@@ -411,8 +425,37 @@ def main() -> int:
             ok("Winter bill mode shows bill fields",
                page.is_visible("#winter-bill") and page.is_visible("#bill-months") and not page.is_visible("#sqft")
                and not page.is_visible("#load-direct"))
+            # empty winter bill: hide $0 / 0 kg / 0 MMBtu results and show a clear prompt
+            ok("Winter bill empty: prompt shown and result cards hidden",
+               page.is_visible("#results-empty")
+               and "Enter your average monthly winter gas bill above to calculate your home's heating cost."
+               in page.inner_text("#results-empty-title")
+               and not page.is_visible("#results-body") and not page.is_visible("#res-hp-annual")
+               and not page.is_visible("#verdict") and not page.is_visible("#tco-card")
+               and not page.is_visible("#co2-hp") and not page.is_visible("#copy-summary-btn"),
+               f"empty={page.is_visible('#results-empty')} body={page.is_visible('#results-body')} "
+               f"prompt={page.inner_text('#results-empty-title')!r}")
+            bill_empty_text = page.evaluate("document.getElementById('results').innerText")
+            ok("Winter bill empty: visible results expose no $0, 0 kg or 0 MMBtu values",
+               "$0" not in bill_empty_text and "0 kg" not in bill_empty_text
+               and "0 MMBtu" not in bill_empty_text and "—" not in bill_empty_text,
+               bill_empty_text.replace("\n", " | ")[:200])
+            ok("Winter bill empty: copy summary is disabled and refuses to build a $0 summary",
+               page.evaluate("document.getElementById('copy-summary-btn').disabled === true")
+               and page.evaluate("window.UEC_APP.buildSummaryText().startsWith('Enter your average monthly winter gas bill above')")
+               and "$0" not in page.evaluate("window.UEC_APP.buildSummaryText()"))
+            page.fill("#winter-bill", "0")
+            ok("Winter bill set to 0: prompt stays and results stay hidden",
+               page.is_visible("#results-empty") and not page.is_visible("#results-body")
+               and "winter gas bill" in page.inner_text("#results-empty-title"))
             page.fill("#winter-bill", "150")
             page.fill("#bill-months", "6")
+            ok("Winter bill valid amount: results restored immediately",
+               not page.is_visible("#results-empty") and page.is_visible("#results-body")
+               and page.inner_text("#res-hp-annual").startswith("$")
+               and "$0" not in page.inner_text("#res-hp-annual")
+               and not page.evaluate("document.getElementById('copy-summary-btn').disabled"),
+               page.inner_text("#res-hp-annual"))
             txg = states["TX"]
             exp_load = calc.load_from_winter_bill(150, 6, txg["gas_usd_therm"], 95.0)
             exp_bill = calc.compute(exp_load, txg["elec_cents_kwh"] / 100, txg["gas_usd_therm"], 10.2, 95.0, 0.0)

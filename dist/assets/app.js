@@ -47,7 +47,9 @@
     tcoUpfront: $("tco-upfront"), tcoIncentive: $("tco-incentive"), tcoNet: $("tco-net"),
     tcoHp: $("tco-hp"), tcoGas: $("tco-gas"), tcoDiff: $("tco-diff"), tcoPayback: $("tco-payback"),
     assumpList: $("assumptions-list"),
-    sourceStrip: $("source-strip")
+    sourceStrip: $("source-strip"),
+    resultsBody: $("results-body"), resultsEmpty: $("results-empty"),
+    resultsEmptyTitle: $("results-empty-title"), resultsEmptySub: $("results-empty-sub")
   };
 
   // ---------- formatting ----------
@@ -192,6 +194,64 @@
     };
   }
 
+  // ---------- empty / invalid input state ----------
+  // When the selected load mode has no usable value (for example Winter gas bill mode with the
+  // bill field left empty or set to 0), every result card is hidden and a clear prompt is
+  // shown instead of meaningless $0 / 0 kg / 0 MMBtu output.
+  function getEmptyState(inp, r) {
+    var emptySub = "Results appear here as soon as a valid value is entered.";
+    if (inp.mode === "bill") {
+      if (!(inp.bill > 0)) {
+        return {
+          title: "Enter your average monthly winter gas bill above to calculate your home's heating cost.",
+          sub: "Use the heating portion of one winter month's gas bill. Results appear as soon as you enter an amount."
+        };
+      }
+      if (!(inp.months > 0)) {
+        return {
+          title: "Enter how many heating months your winter gas bill covers to calculate your home's heating cost.",
+          sub: "Use 1–12 months. Results appear as soon as you enter a valid number."
+        };
+      }
+    } else if (inp.mode === "direct") {
+      if (!(inp.loadMmbtu > 0)) {
+        return {
+          title: "Enter your annual heating load above to calculate your home's heating cost.",
+          sub: "Enter the annual heating load in MMBtu (10 therms = 293 kWh)."
+        };
+      }
+    } else {
+      if (!(inp.sqft > 0)) {
+        return {
+          title: "Enter your heated floor area above to calculate your home's heating cost.",
+          sub: "Home size and heating degree days set the estimated annual heating load."
+        };
+      }
+      if (!(inp.hdd > 0)) {
+        return {
+          title: "Enter your heating degree days above to calculate your home's heating cost.",
+          sub: "Home size and heating degree days set the estimated annual heating load."
+        };
+      }
+    }
+    if (!(inp.elecPerKwh > 0)) {
+      return { title: "Enter your electricity price ($/kWh) above to calculate your home's heating cost.", sub: emptySub };
+    }
+    if (!(inp.gasPerTherm > 0)) {
+      return { title: "Enter your natural gas price ($/therm) above to calculate your home's heating cost.", sub: emptySub };
+    }
+    if (!(inp.hspf2 > 0)) {
+      return { title: "Enter your heat pump HSPF2 rating above to calculate your home's heating cost.", sub: emptySub };
+    }
+    if (!(inp.afuePct > 0)) {
+      return { title: "Enter your gas furnace AFUE (%) above to calculate your home's heating cost.", sub: emptySub };
+    }
+    if (!(r.loadMmbtu > 0)) {
+      return { title: "Enter your heating load inputs above to calculate your home's heating cost.", sub: emptySub };
+    }
+    return null;
+  }
+
   // ---------- share link / summary ----------
   function buildShareParams() {
     var inp = getInputs();
@@ -224,6 +284,8 @@
   function buildSummaryText() {
     var inp = getInputs();
     var r = Calc.compute(inp);
+    var empty = getEmptyState(inp, r);
+    if (empty) return empty.title;
     var sObj = inp.postal === "US" ? null : stateByPostal(inp.postal);
     var place = inp.postal === "US" ? "U.S. average" : (sObj ? sObj.name : inp.postal);
     var modeText = inp.mode === "estimate" ? "estimated from home size & climate"
@@ -274,18 +336,32 @@
   }
 
   // ---------- render ----------
+  function applyResultVisibility(empty) {
+    window.UEC_STATE = { valid: !empty, emptyMessage: empty ? empty.title : null };
+    if (el.resultsEmpty) {
+      el.resultsEmpty.hidden = !empty;
+      el.resultsEmpty.classList.toggle("hidden", !empty);
+      if (empty) {
+        if (el.resultsEmptyTitle) el.resultsEmptyTitle.textContent = empty.title;
+        if (el.resultsEmptySub) el.resultsEmptySub.textContent = empty.sub || "";
+      }
+    }
+    if (el.resultsBody) el.resultsBody.classList.toggle("hidden", !!empty);
+    if (el.copyBtn) el.copyBtn.disabled = !!empty;
+    if (empty && el.copyStatus) el.copyStatus.textContent = "";
+  }
+
   function render() {
     var inp = getInputs();
     var r = Calc.compute(inp);
+    var empty = getEmptyState(inp, r);
+    applyResultVisibility(empty);
+    if (empty) return;
 
     // Load display
-    if (inp.mode === "bill" && !(r.loadMmbtu > 0)) {
-      el.loadDisplay.textContent = "Enter your average monthly winter gas bill";
-    } else {
-      el.loadDisplay.textContent = fmtNum(r.loadMmbtu, 1) + " MMBtu / yr" +
-        (inp.mode === "estimate" ? " (estimated from home size and climate)"
-          : (inp.mode === "bill" ? " (estimated from winter gas bill)" : " (entered directly)"));
-    }
+    el.loadDisplay.textContent = fmtNum(r.loadMmbtu, 1) + " MMBtu / yr" +
+      (inp.mode === "estimate" ? " (estimated from home size and climate)"
+        : (inp.mode === "bill" ? " (estimated from winter gas bill)" : " (entered directly)"));
 
     // Stat cards
     el.hpAnnual.textContent = fmtMoney(r.hpAnnual);
@@ -488,6 +564,12 @@
   });
   if (el.copyBtn) {
     el.copyBtn.addEventListener("click", function () {
+      var inp = getInputs();
+      var empty = getEmptyState(inp, Calc.compute(inp));
+      if (empty) {
+        if (el.copyStatus) el.copyStatus.textContent = empty.title;
+        return;
+      }
       var text = buildSummaryText();
       copyText(text).then(function (ok) {
         if (el.copyStatus) el.copyStatus.textContent = ok ? "Copied summary & link to clipboard." : "Copy failed — select the text manually.";
@@ -513,6 +595,7 @@
     getInputs: getInputs,
     render: render,
     getState: function () { return Calc.compute(getInputs()); },
+    getEmptyState: function () { var inp = getInputs(); return getEmptyState(inp, Calc.compute(inp)); },
     buildShareUrl: buildShareUrl,
     buildSummaryText: buildSummaryText
   };

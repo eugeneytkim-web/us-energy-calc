@@ -205,6 +205,18 @@ details.advanced .adv-body { padding-top: 12px; }
 
 /* ---------- Results ---------- */
 .results { min-height: 240px; }
+.results-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: 40px 24px; min-height: 230px;
+  border: 1px dashed var(--line-strong); border-radius: 8px; background: var(--surface-2);
+}
+.results-empty[hidden] { display: none !important; }
+.results-empty .empty-icon { color: var(--line-strong); flex: none; }
+.results-empty .empty-title {
+  margin: 0; max-width: 36ch; font-size: 1.02rem; font-weight: 700; color: var(--ink); line-height: 1.4;
+}
+.results-empty .empty-sub { margin: 0; max-width: 44ch; font-size: 0.84rem; color: var(--muted); }
+.results-empty .empty-sub:empty { display: none; }
 .verdict {
   border: 1px solid var(--line); border-left-width: 5px; border-radius: 8px;
   padding: 14px 16px; margin-bottom: 18px; background: var(--surface-2);

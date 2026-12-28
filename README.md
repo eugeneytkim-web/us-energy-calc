@@ -26,7 +26,7 @@ us-energy-calc/
 │   ├── calc.py                    ← 계산 엔진 (Python 기준 구현, 겨울 가스비 모드·TCO·인센티브 포함)
 │   ├── build_site.py              ← 정적 사이트 생성 → dist/
 │   ├── test_calc.py               ← 계산식·데이터 단위 테스트 (20개)
-│   └── verify_site.py             ← Playwright 정적 SEO·렌더링·상호작용 검증 (85개 체크)
+│   └── verify_site.py             ← Playwright 정적 SEO·렌더링·상호작용 검증 (93개 체크)
 ├── site_assets/                   ← 사이트 원본 자산 (CSS 1, JS 2)
 │   ├── style.css
 │   ├── calc-core.js               ← 브라우저용 계산 엔진 (calc.py와 동일한 식)
@@ -171,11 +171,12 @@ EIA_API_KEY=your_key python3 scripts/fetch_eia_rates.py
 
 - `build_site.py`: **57개 HTML 페이지** 생성 성공 (주별 51 + 홈 + 주별 목차 + 방법론 + About + Privacy + 404, 별도 Search Console 확인 파일 1), `sitemap.xml` URL 56개
 - `test_calc.py`: **20개 테스트 통과** — 기존 계산식·극단값·실측 주 데이터 검증 + 겨울 가스비 부하 공식, 인센티브·회수기간·10년 TCO, 전기·가스 동일 연간 기간 검증 추가
-- `verify_site.py`: **85개 체크 전부 통과**
+- `verify_site.py`: **93개 체크 전부 통과**
   - 정적: 57개 페이지 title 고유성·description·canonical·og:url, JSON-LD 160블록 파싱 및 **중복 `https://` 없음**(브레드크럼 버그 회귀 검사), sitemap 56 URL 정합성, 51개 주 페이지 제목 `(2025 Annual Rates)` 일치, About/Privacy 내용, 구 플레이스홀더·구 출처 문구 잔존 없음
   - 브라우저 콘솔/페이지 에러 0건 (데스크톱 1366px · 모바일 390px), 가로 오버플로 0px
   - JS ↔ Python 계산값 오차 0.00e+00 (기본/한랭지/고전기료/인센티브가 설치비 초과 4개 시나리오 + 겨울 가스비 부하 3개 케이스)
   - 겨울 가스비 모드(150$/6개월 → 45.3 MMBtu in TX), 설치비 $6,000·보조금 $2,500 → 순증분 $3,500·10년 TCO, 회수기간 표시 일치
+  - 빈 값 처리: 겨울 가스비 모드에서 금액이 비어 있거나 0이면 결과 카드(요약·차트·TCO·CO₂·회수기간·요약 복사)를 숨기고 `"Enter your average monthly winter gas bill above to calculate your home's heating cost."` 안내를 표시($0·0 kg·0 MMBtu 미노출, Copy summary 비활성). 직접 입력 모드의 빈 부하도 동일하게 처리하고, 유효한 값을 넣으면 즉시 결과가 복구됨
   - Copy summary & share link → 클립보드 내용 확인, 공유 URL 재접속 시 입력·결과 동일 복원
   - DSIRE·ENERGY STAR 링크(새 창+noopener), 쿨링 안내, Next steps 표시, 내부 링크 전부 해결, About/Privacy 200 렌더링·푸터 링크 확인
 - 스크린샷 (`downloads/`): `us-energy-calc-preview-home-desktop.png`, `...-ohio-desktop.png`, `...-maine-desktop.png`, `...-texas-desktop.png`, `...-home-mobile.png`, `...-home-mobile-results.png`, `...-maine-mobile.png`

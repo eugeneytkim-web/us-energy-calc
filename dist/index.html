@@ -302,6 +302,16 @@
         <h2>Estimated annual heating cost</h2>
         <p class="panel-sub">Fuel cost only, at the prices entered on the left.</p>
 
+        <div class="results-empty hidden" id="results-empty" hidden>
+          <svg class="empty-icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false">
+            <rect x="9" y="6" width="30" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M16 17h16M16 24h16M16 31h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="empty-title" id="results-empty-title">Enter your average monthly winter gas bill above to calculate your home's heating cost.</p>
+          <p class="empty-sub" id="results-empty-sub">Results appear here as soon as a valid value is entered.</p>
+        </div>
+
+        <div id="results-body">
         <div class="verdict" id="verdict" role="status">
           <p class="v-title" id="verdict-title">—</p>
           <p class="v-sub" id="verdict-sub">—</p>
@@ -437,6 +447,7 @@
         </section>
 
         <p class="results-foot">Educational estimate only — not a quote. Actual costs depend on your home, climate, equipment, ductwork, fuel prices, maintenance and installer.</p>
+        </div>
       </div>
     </div>
   </div>
