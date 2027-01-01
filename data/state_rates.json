@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "U.S. state residential electricity price, natural gas price and heating degree days",
-    "fetched_at": "2026-12-28T04:25:22Z",
+    "fetched_at": "2027-01-01T06:54:03Z",
     "fetch_method": "Public EIA HTML tables (no API key)",
     "period_alignment": "Both electricity and natural gas are calendar-year 2025 annual state residential averages from the U.S. EIA (final annual data).",
     "units": {
@@ -37,7 +37,7 @@
         "url": "https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMCF_a.htm",
         "period": "2025",
         "prev_period": "2024",
-        "release_date": "11/30/2026",
+        "release_date": "12/31/2026",
         "method": "EIA Natural Gas Prices - Average Residential Price by State, Annual (public HTML table)",
         "conversion_source": "https://www.eia.gov/tools/faqs/faq.php?id=45",
         "note": "Annual average, nominal dollars. Includes commodity, delivery and other charges."

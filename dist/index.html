@@ -77,7 +77,7 @@
    "name": "Where do the electricity and gas prices come from?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Both prices are calendar-year 2025 annual state residential averages from the U.S. Energy Information Administration, so electricity and gas are compared on exactly the same period. Electricity: EIA Electric Power Annual, Table 2.10 — average residential price by state, 2025 (final annual data, released October 21, 2026). Natural gas: EIA Natural Gas Prices, average residential price by state, 2025 annual average (released November 30, 2026), converted from $/Mcf to $/therm using EIA's 1,037 Btu/cf heat content (1 Mcf = 10.37 therms). Both are state averages and include fixed and volumetric charges; your own bill can differ substantially."
+    "text": "Both prices are calendar-year 2025 annual state residential averages from the U.S. Energy Information Administration, so electricity and gas are compared on exactly the same period. Electricity: EIA Electric Power Annual, Table 2.10 — average residential price by state, 2025 (final annual data, released October 21, 2026). Natural gas: EIA Natural Gas Prices, average residential price by state, 2025 annual average (released December 31, 2026), converted from $/Mcf to $/therm using EIA's 1,037 Btu/cf heat content (1 Mcf = 10.37 therms). Both are state averages and include fixed and volumetric charges; your own bill can differ substantially."
    }
   },
   {
@@ -144,8 +144,8 @@
         <li><strong>Electricity</strong> EIA 2025 annual</li>
         <li><strong>Gas</strong> EIA 2025 annual</li>
         <li><strong>Climate</strong> NOAA HDD 1991-2020</li>
-        <li><strong>Last checked</strong> December 28, 2026</li>
-        <li><strong>Next update</strong> January 1, 2027</li>
+        <li><strong>Last checked</strong> January 1, 2027</li>
+        <li><strong>Next update</strong> February 1, 2027</li>
       </ul>
     </div>
   </section>
@@ -153,10 +153,10 @@
   <section class="calc-section" id="calculator-section" aria-label="Calculator">
   <div class="wrap">
     <ul class="data-status" id="data-status" aria-label="Data status">
-      <li><strong>Price data:</strong> EIA 2025 annual state averages for both electricity and natural gas (electricity released October 21, 2026; natural gas released November 30, 2026)</li>
+      <li><strong>Price data:</strong> EIA 2025 annual state averages for both electricity and natural gas (electricity released October 21, 2026; natural gas released December 31, 2026)</li>
       <li><strong>Climate:</strong> NOAA NCEI 1991-2020 heating degree days</li>
-      <li><strong>Last checked:</strong> December 28, 2026</li>
-      <li><strong>Next automatic update:</strong> January 1, 2027 (monthly on the 1st)</li>
+      <li><strong>Last checked:</strong> January 1, 2027</li>
+      <li><strong>Next automatic update:</strong> February 1, 2027 (monthly on the 1st)</li>
     </ul>
     <div class="calc-grid" id="calculator" data-root="" data-preset-state="">
       <form class="panel" id="calc-form" novalidate aria-label="Heating cost inputs" onsubmit="return false">
@@ -485,7 +485,7 @@ Simple payback = net upfront premium ÷ annual savings</div>
           <li><strong>Electricity:</strong> EIA Electric Power Annual, Table 2.10, residential average price by state,
           2025 annual (final annual data, released October 21, 2026).</li>
           <li><strong>Natural gas:</strong> EIA average residential price by state, 2025 annual
-          (released November 30, 2026), converted at 1,037 Btu/cf (1 Mcf = 10.37 therms).</li>
+          (released December 31, 2026), converted at 1,037 Btu/cf (1 Mcf = 10.37 therms).</li>
           <li><strong>Same period for both fuels:</strong> electricity and natural gas both use calendar-year
           2025 annual state averages, so the comparison is not distorted by seasonal or single-month price swings.</li>
           <li><strong>Climate:</strong> NOAA NCEI 1991–2020 heating degree days (base 65 °F) by state.</li>
@@ -494,7 +494,7 @@ Simple payback = net upfront premium ÷ annual savings</div>
           <li><strong>Scope:</strong> heating fuel and optional installed-cost items — cooling value, ducts, maintenance
           and financing are not included.</li>
         </ul>
-        <p class="small">Prices: U.S. EIA <strong>2025 annual state averages for both electricity and natural gas</strong> (electricity: Electric Power Annual, Table 2.10, released October 21, 2026; natural gas: EIA annual residential price, released November 30, 2026). Climate: NOAA NCEI <strong>1991-2020</strong> heating degree days. Data last checked <strong>December 28, 2026</strong> · next automatic update <strong>January 1, 2027</strong> (monthly on the 1st). <a href="methodology.html">Full sources and equations →</a></p>
+        <p class="small">Prices: U.S. EIA <strong>2025 annual state averages for both electricity and natural gas</strong> (electricity: Electric Power Annual, Table 2.10, released October 21, 2026; natural gas: EIA annual residential price, released December 31, 2026). Climate: NOAA NCEI <strong>1991-2020</strong> heating degree days. Data last checked <strong>January 1, 2027</strong> · next automatic update <strong>February 1, 2027</strong> (monthly on the 1st). <a href="methodology.html">Full sources and equations →</a></p>
       </div>
     </div>
   </section>
@@ -568,7 +568,7 @@ Simple payback = net upfront premium ÷ annual savings</div>
 <details><summary>Is a heat pump cheaper than a gas furnace?</summary><p>It depends on the price of electricity relative to natural gas, the efficiency of both units and your climate. With no backup heat, the break-even electricity-to-gas price ratio is HSPF2 ÷ AFUE. For a standard heat pump (HSPF2 8.5) against an 80% AFUE furnace the break-even ratio is about 0.106 ($/kWh ÷ $/therm); for a cold-climate heat pump (HSPF2 9.5) against a 95% AFUE furnace it is about 0.100. At the U.S. average residential prices in this dataset (17.23¢/kWh and $1.47/therm, ratio 0.117), a standard heat pump costs more to run than an 80% AFUE furnace, while heat pumps usually beat propane, fuel oil and electric resistance heat. Enter your own state and rates in the calculator to see the answer for your home.</p></details>
 <details><summary>How many heating degree days (HDD) does my state have?</summary><p>Heating degree days measure how cold a climate is: each day&#x27;s average temperature below 65 °F counts as that many degree days. The calculator uses NOAA NCEI 1991–2020 normals for each state (range: 1 HDD in Hawaii to 10,194 HDD in Alaska; the 51-area mean is 5,190). Each state page shows its own value.</p></details>
 <details><summary>How is the annual heating load estimated?</summary><p>Three ways. (1) Home size and climate: annual heating load (MMBtu) = heated floor area (sq ft) × heat-loss coefficient (0.20, 0.28 or 0.40 Btu per hour per °F per sq ft for well-insulated, average or poorly insulated homes) × HDD × 24 hours ÷ 1,000,000. (2) Winter gas bill: annual heating load (MMBtu) = average monthly winter gas bill ($) × heating months ÷ gas price ($/therm) × furnace efficiency (AFUE ÷ 100) × 0.1 MMBtu per therm. This assumes the bill is for heating only; subtract your typical summer gas bill first if you also use gas for hot water or cooking. (3) Enter load (MMBtu) directly from fuel bills or an energy audit.</p></details>
-<details><summary>Where do the electricity and gas prices come from?</summary><p>Both prices are calendar-year 2025 annual state residential averages from the U.S. Energy Information Administration, so electricity and gas are compared on exactly the same period. Electricity: EIA Electric Power Annual, Table 2.10 — average residential price by state, 2025 (final annual data, released October 21, 2026). Natural gas: EIA Natural Gas Prices, average residential price by state, 2025 annual average (released November 30, 2026), converted from $/Mcf to $/therm using EIA&#x27;s 1,037 Btu/cf heat content (1 Mcf = 10.37 therms). Both are state averages and include fixed and volumetric charges; your own bill can differ substantially.</p></details>
+<details><summary>Where do the electricity and gas prices come from?</summary><p>Both prices are calendar-year 2025 annual state residential averages from the U.S. Energy Information Administration, so electricity and gas are compared on exactly the same period. Electricity: EIA Electric Power Annual, Table 2.10 — average residential price by state, 2025 (final annual data, released October 21, 2026). Natural gas: EIA Natural Gas Prices, average residential price by state, 2025 annual average (released December 31, 2026), converted from $/Mcf to $/therm using EIA&#x27;s 1,037 Btu/cf heat content (1 Mcf = 10.37 therms). Both are state averages and include fixed and volumetric charges; your own bill can differ substantially.</p></details>
 <details><summary>Does the calculator include air conditioning or installation costs?</summary><p>Air conditioning: no — this is a heating-only comparison. A heat pump also provides cooling, which can be a real advantage if you are replacing an air conditioner too, but it depends on your cooling use and equipment, so no dollar value is assumed. Installation: enter the extra upfront cost of a heat pump over a gas furnace and any heat pump incentives or rebates in the main form. The calculator then shows simple payback and 10-year total cost of ownership (TCO) = (installed cost premium − incentives) + 10 years of operating cost. Maintenance, financing and price escalation are not included.</p></details>
 <details><summary>What is included in the 10-year total cost of ownership and payback?</summary><p>Heat pump 10-year TCO = net upfront cost (installed heat pump cost minus installed gas furnace cost, minus heat pump incentives/rebates) + 10 years of heat pump operating cost. Gas furnace 10-year TCO = 10 years of gas furnace operating cost, since the gas furnace is the baseline. Simple payback = net upfront cost premium ÷ annual fuel savings (only when the heat pump costs less to run). The calculation uses today&#x27;s prices with no inflation, discounting, maintenance or financing. Incentive rules vary by location and income — confirm them with DSIRE and ENERGY STAR.</p></details>
 <details><summary>How are CO₂ emissions compared?</summary><p>Heat pump emissions = heat-pump electricity (kWh) × 0.356 kg CO₂/kWh (EIA U.S. electricity profile 2024: 785 lb/MWh). Gas furnace emissions = natural gas input (therms) × 5.306 kg CO₂/therm (EPA GHG Emission Factors Hub 2025: 53.06 kg/MMBtu). These are combustion emissions using national average factors; state grids vary widely.</p></details>
@@ -584,8 +584,8 @@ Simple payback = net upfront premium ÷ annual savings</div>
 <footer class="site-footer">
   <div class="wrap">
     <p>Heat Pump vs Gas Furnace Calculator — independent calculator. Prices: U.S. EIA 2025 annual state averages for both electricity and natural gas. Climate: NOAA NCEI
-    heating degree days (1991-2020). Data last checked December 28, 2026; next automatic
-    update January 1, 2027 (monthly on the 1st). Educational estimates only, not a quote or professional advice.</p>
+    heating degree days (1991-2020). Data last checked January 1, 2027; next automatic
+    update February 1, 2027 (monthly on the 1st). Educational estimates only, not a quote or professional advice.</p>
     <nav aria-label="Footer">
       <a href="index.html">Calculator</a>
       <a href="states/index.html">By state</a>
